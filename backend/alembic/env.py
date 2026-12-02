@@ -16,6 +16,10 @@ if config.config_file_name is not None:
 db_url = os.environ.get("WEAVEID_DATABASE_URL")
 if not db_url:
     raise RuntimeError("WEAVEID_DATABASE_URL environment variable is required to run migrations")
+if db_url.startswith("postgres://"):
+    db_url = "postgresql+psycopg://" + db_url[len("postgres://") :]
+elif db_url.startswith("postgresql://"):
+    db_url = "postgresql+psycopg://" + db_url[len("postgresql://") :]
 config.set_main_option("sqlalchemy.url", db_url)
 
 target_metadata = Base.metadata

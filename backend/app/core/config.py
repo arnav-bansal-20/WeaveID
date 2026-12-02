@@ -73,6 +73,15 @@ class Settings(BaseSettings):
     mock_payment_auto_capture: bool = True
     idempotency_ttl_hours: int = Field(default=24, ge=1)
 
+    @field_validator("database_url")
+    @classmethod
+    def _normalize_database_url(cls, v: str) -> str:
+        if v.startswith("postgres://"):
+            return "postgresql+psycopg://" + v[len("postgres://") :]
+        if v.startswith("postgresql://"):
+            return "postgresql+psycopg://" + v[len("postgresql://") :]
+        return v
+
     @field_validator("jwt_secret", "payment_webhook_secret")
     @classmethod
     def _strong_secret(cls, v: SecretStr) -> SecretStr:

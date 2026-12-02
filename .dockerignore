@@ -1,0 +1,8 @@
+.git/
+.venv/
+data/
+__pycache__/
+*.pyc
+*.zip
+*.pdf
+.DS_Store

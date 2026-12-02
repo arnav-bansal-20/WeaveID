@@ -1,0 +1,10 @@
+services:
+  weaveid:
+    build: .
+    image: weaveid:latest
+    volumes:
+      - ./data:/app/data
+    environment:
+      - HF_TOKEN=${HF_TOKEN:-}
+    stdin_open: true
+    tty: true

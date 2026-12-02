@@ -8,3 +8,10 @@ services:
       - HF_TOKEN=${HF_TOKEN:-}
     stdin_open: true
     tty: true
+
+  frontend:
+    build:
+      context: ./frontend
+    image: weaveid-frontend:latest
+    ports:
+      - "5173:80"

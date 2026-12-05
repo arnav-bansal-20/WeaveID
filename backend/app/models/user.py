@@ -1,51 +1,100 @@
+"""User, role, artisan profile, and buyer profile ORM models."""
+
 from __future__ import annotations
 
-import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text, Uuid
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.db.base import Base, TimestampMixin
+from app.database import Base
 
 
-class User(Base, TimestampMixin):
+def utcnow() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+class Role(Base):
+    __tablename__ = "roles"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    name: Mapped[str] = mapped_column(String(32), unique=True, nullable=False, index=True)
+    description: Mapped[str] = mapped_column(String(255), default="", nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+    users: Mapped[list[User]] = relationship("User", back_populates="role")
+
+
+class User(Base):
     __tablename__ = "users"
 
-    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
-    # Always normalised to lowercase before insert/lookup so uniqueness holds across dialects.
-    email: Mapped[str] = mapped_column(String(254), unique=True, nullable=False, index=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    email: Mapped[str] = mapped_column(String(255), unique=True, nullable=False, index=True)
+    full_name: Mapped[str] = mapped_column(String(150), nullable=False)
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
-    role: Mapped[str] = mapped_column(String(16), nullable=False, index=True)
-    display_name: Mapped[str] = mapped_column(String(120), nullable=False)
+    role_id: Mapped[int] = mapped_column(ForeignKey("roles.id", ondelete="RESTRICT"), nullable=False, index=True)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
-    failed_login_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
-    locked_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False
+    )
 
-    weaver_profile: Mapped[WeaverProfile | None] = relationship(back_populates="user", uselist=False)
-
-
-class RefreshToken(Base):
-    __tablename__ = "refresh_tokens"
-
-    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
-    user_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("users.id", ondelete="CASCADE"), index=True)
-    family_id: Mapped[uuid.UUID] = mapped_column(Uuid, nullable=False, index=True)
-    token_hash: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
-    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
-    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
-    replaced_by_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, ForeignKey("refresh_tokens.id"), nullable=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    role: Mapped[Role] = relationship("Role", back_populates="users")
+    artisan_profile: Mapped[ArtisanProfile | None] = relationship(
+        "ArtisanProfile", back_populates="user", uselist=False, cascade="all, delete-orphan"
+    )
+    buyer_profile: Mapped[BuyerProfile | None] = relationship(
+        "BuyerProfile", back_populates="user", uselist=False, cascade="all, delete-orphan"
+    )
 
 
-class WeaverProfile(Base, TimestampMixin):
-    __tablename__ = "weaver_profiles"
+class ArtisanProfile(Base):
+    __tablename__ = "artisan_profiles"
 
-    user_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
-    region: Mapped[str] = mapped_column(String(120), default="", nullable=False)
-    craft: Mapped[str] = mapped_column(String(120), default="", nullable=False)
-    bio: Mapped[str] = mapped_column(Text, default="", nullable=False)
-    loom_type: Mapped[str] = mapped_column(String(80), default="", nullable=False)
-    verified: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), unique=True, nullable=False, index=True
+    )
+    display_name: Mapped[str] = mapped_column(String(150), nullable=False)
+    village_or_town: Mapped[str] = mapped_column(String(150), default="", nullable=False)
+    state: Mapped[str] = mapped_column(String(100), default="", nullable=False, index=True)
+    preferred_language: Mapped[str] = mapped_column(String(64), default="hi", nullable=False)
+    textile_specialization: Mapped[str] = mapped_column(String(255), default="", nullable=False)
+    production_capacity_monthly: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    contact_phone: Mapped[str] = mapped_column(String(32), default="", nullable=False)
+    contact_notes: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    profile_status: Mapped[str] = mapped_column(String(32), default="active", nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False
+    )
 
-    user: Mapped[User] = relationship(back_populates="weaver_profile")
+    user: Mapped[User] = relationship("User", back_populates="artisan_profile")
+    products: Mapped[list["Product"]] = relationship("Product", back_populates="artisan")
+
+
+class BuyerProfile(Base):
+    __tablename__ = "buyer_profiles"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), unique=True, nullable=True, index=True
+    )
+    external_buyer_code: Mapped[str | None] = mapped_column(String(32), unique=True, nullable=True, index=True)
+    business_or_buyer_name: Mapped[str] = mapped_column(String(150), nullable=False)
+    buyer_type: Mapped[str] = mapped_column(String(64), default="individual", nullable=False, index=True)
+    city: Mapped[str] = mapped_column(String(100), default="", nullable=False)
+    state: Mapped[str] = mapped_column(String(100), default="", nullable=False)
+    is_simulated: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False, index=True)
+    contact_email: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    contact_phone: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    status: Mapped[str] = mapped_column(String(32), default="active", nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False
+    )
+
+    user: Mapped[User | None] = relationship("User", back_populates="buyer_profile")
+    requirements: Mapped[list["BuyerRequirement"]] = relationship(
+        "BuyerRequirement", back_populates="buyer_profile", cascade="all, delete-orphan"
+    )

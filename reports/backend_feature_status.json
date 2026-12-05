@@ -1,0 +1,71 @@
+{
+  "audit_date_local": "2026-12-03",
+  "verdict": "READY WITH MINOR LIMITATIONS",
+  "requirements_summary": {
+    "total_requirements": 31,
+    "PASS": 27,
+    "PARTIAL": 2,
+    "FAIL": 0,
+    "MISSING": 0,
+    "BLOCKED": 0,
+    "MANUAL_TEST_REQUIRED": 2,
+    "requirement_pass_rate_pct": 87.1
+  },
+  "automated_tests": {
+    "command": ".\\.venv\\Scripts\\python.exe -m pytest backend\\tests -v",
+    "total": 30,
+    "passed": 30,
+    "failed": 0,
+    "skipped": 0,
+    "duration_seconds": 31.71
+  },
+  "api_inventory": {
+    "total_paths": 86,
+    "total_operations": 98,
+    "live_health": {
+      "status": "ok",
+      "database": "ok",
+      "catalogue_count": 123,
+      "simulated_buyers_count": 30
+    }
+  },
+  "assets_and_datasets": {
+    "catalogue_entries": 123,
+    "valid_catalogue_images": 123,
+    "dataset_images": {
+      "TextileClass-7": 6284,
+      "Fabric-WeaveNet": 2000,
+      "HandloomGCN": 3200,
+      "Neural-Loom": 353,
+      "total": 11837
+    },
+    "simulated_buyer_profiles": 30
+  },
+  "database_integrity": {
+    "integrity_check": [
+      "ok"
+    ],
+    "foreign_key_violations": 0,
+    "alembic_head": [
+      "d2c24bc2cbca"
+    ],
+    "table_count": 31
+  },
+  "financial_reconciliation": {
+    "sambalpuri_demo_balanced": true,
+    "dispute_demo_balanced": true,
+    "e2e_25_step_balanced": true
+  },
+  "ai_orchestration_classification": {
+    "register_product": "NOT_IMPLEMENTED",
+    "generate_listing_or_proposal": "PROPOSAL_ONLY",
+    "pricing_recommendation": "READ_ONLY_INTEGRATION",
+    "find_eligible_buyers": "READ_ONLY_INTEGRATION",
+    "review_negotiation_offer": "READ_ONLY_INTEGRATION",
+    "prepare_approval_request": "PROPOSAL_ONLY",
+    "retrieve_order_status": "READ_ONLY_INTEGRATION",
+    "retrieve_escrow_status": "READ_ONLY_INTEGRATION",
+    "understand_pending_actions": "READ_ONLY_INTEGRATION",
+    "live_voice_direct_db_tools": "NOT_IMPLEMENTED"
+  }
+}

@@ -1,0 +1,24 @@
+id,name,region,gender,image_path,status,manufacturing_method
+W101,Printed kurti,Unspecified,women,assets/clothing/everyday/womenswear/printed_kurti.webp,generated_illustration_unverified,unknown
+W102,Short kurti,Unspecified,women,assets/clothing/everyday/womenswear/short_kurti.webp,generated_illustration_unverified,unknown
+W103,A-line kurta,Unspecified,women,assets/clothing/everyday/womenswear/a_line_kurta.webp,generated_illustration_unverified,unknown
+W104,Anarkali kurta,Unspecified,women,assets/clothing/everyday/womenswear/anarkali_kurta.webp,generated_illustration_unverified,unknown
+W105,Chikankari kurti,Unspecified,women,assets/clothing/everyday/womenswear/chikankari_kurti.webp,generated_illustration_unverified,unknown
+W106,Salwar kameez,Unspecified,women,assets/clothing/everyday/womenswear/salwar_kameez.webp,generated_illustration_unverified,unknown
+W107,Kurta palazzo set,Unspecified,women,assets/clothing/everyday/womenswear/kurta_palazzo_set.webp,generated_illustration_unverified,unknown
+W108,Ethnic co-ord set,Unspecified,women,assets/clothing/everyday/womenswear/ethnic_co_ord_set.webp,generated_illustration_unverified,unknown
+W109,Plain cotton kurta,Unspecified,men,assets/clothing/everyday/menswear/plain_cotton_kurta.webp,generated_illustration_unverified,unknown
+W110,Short kurta,Unspecified,men,assets/clothing/everyday/menswear/short_kurta.webp,generated_illustration_unverified,unknown
+W111,Linen kurta,Unspecified,men,assets/clothing/everyday/menswear/linen_kurta.webp,generated_illustration_unverified,unknown
+W112,Printed kurta,Unspecified,men,assets/clothing/everyday/menswear/printed_kurta.webp,generated_illustration_unverified,unknown
+W113,Striped kurta,Unspecified,men,assets/clothing/everyday/menswear/striped_kurta.webp,generated_illustration_unverified,unknown
+W114,Kurta pajama,Unspecified,men,assets/clothing/everyday/menswear/kurta_pajama.webp,generated_illustration_unverified,unknown
+W115,Handloom-style shirt,Unspecified,men,assets/clothing/everyday/menswear/handloom_style_shirt.webp,generated_illustration_unverified,unknown
+W116,Khadi-style shirt,Unspecified,men,assets/clothing/everyday/menswear/khadi_style_shirt.webp,generated_illustration_unverified,unknown
+W117,Kurta dhoti,Unspecified,men,assets/clothing/everyday/menswear/kurta_dhoti.webp,generated_illustration_unverified,unknown
+W118,Lehenga,Unspecified,women,assets/clothing/festive/women/lehenga.webp,generated_illustration_unverified,unknown
+W119,Festive Anarkali,Unspecified,women,assets/clothing/festive/women/festive_anarkali.webp,generated_illustration_unverified,unknown
+W120,Bridal saree,Unspecified,women,assets/clothing/festive/women/bridal_saree.webp,generated_illustration_unverified,unknown
+W121,Sherwani,Unspecified,men,assets/clothing/festive/men/sherwani.webp,generated_illustration_unverified,unknown
+W122,Festive silk kurta,Unspecified,men,assets/clothing/festive/men/festive_silk_kurta.webp,generated_illustration_unverified,unknown
+W123,Jodhpuri suit,Unspecified,men,assets/clothing/festive/men/jodhpuri_suit.webp,generated_illustration_unverified,unknown

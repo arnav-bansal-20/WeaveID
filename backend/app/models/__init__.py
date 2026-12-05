@@ -1,28 +1,67 @@
-from app.models.agent_action import AgentAction
-from app.models.audit import AuditLog, IdempotencyKey, WebhookEvent
-from app.models.commission import Commission, Dispute, Payment
-from app.models.fingerprint import Fingerprint, FingerprintVerification
-from app.models.image import Image
-from app.models.listing import Listing, ListingImage
-from app.models.negotiation import Negotiation, Offer
-from app.models.user import RefreshToken, User, WeaverProfile
+"""Export all ORM models so SQLAlchemy and Alembic discover every table."""
+
+from app.models.ai_approval import (
+    ApprovalDecision,
+    ApprovalRequest,
+    ConversationMessage,
+    ConversationSession,
+    SimulatedOutreach,
+)
+from app.models.authentication import FabricFingerprint, VerificationRecord
+from app.models.escrow import (
+    Dispute,
+    DisputeEvidence,
+    EscrowAccount,
+    EscrowMilestone,
+    LocalNotification,
+    MilestoneEvidence,
+    OrderDelivery,
+    TransactionEvent,
+)
+from app.models.marketplace import (
+    BuyerMatch,
+    BuyerRequirement,
+    CatalogueItem,
+    Negotiation,
+    NegotiationOffer,
+    Order,
+    OrderEvent,
+    OrderItem,
+    Product,
+    ProductImage,
+    ProductInventory,
+)
+from app.models.user import ArtisanProfile, BuyerProfile, Role, User
 
 __all__ = [
-    "AgentAction",
-    "AuditLog",
-    "Commission",
+    "ApprovalDecision",
+    "ApprovalRequest",
+    "ArtisanProfile",
+    "BuyerMatch",
+    "BuyerProfile",
+    "BuyerRequirement",
+    "CatalogueItem",
+    "ConversationMessage",
+    "ConversationSession",
     "Dispute",
-    "Fingerprint",
-    "FingerprintVerification",
-    "IdempotencyKey",
-    "Image",
-    "Listing",
-    "ListingImage",
+    "DisputeEvidence",
+    "EscrowAccount",
+    "EscrowMilestone",
+    "FabricFingerprint",
+    "LocalNotification",
+    "MilestoneEvidence",
     "Negotiation",
-    "Offer",
-    "Payment",
-    "RefreshToken",
+    "NegotiationOffer",
+    "Order",
+    "OrderDelivery",
+    "OrderEvent",
+    "OrderItem",
+    "Product",
+    "ProductImage",
+    "ProductInventory",
+    "Role",
+    "SimulatedOutreach",
+    "TransactionEvent",
     "User",
-    "WeaverProfile",
-    "WebhookEvent",
+    "VerificationRecord",
 ]

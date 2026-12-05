@@ -1,0 +1,15 @@
+WEAVEID | BULK AND INDIVIDUAL BUYERS
+
+SIMULATED DEMONSTRATION DATA ONLY. All buyer profiles, budgets, locations of hypothetical demand and quantities are fictional. No real buyer identity, contact, consent, availability or order is implied. Currency INR; budgets per item before shipping and taxes. Quantity range is units per order.
+
+Buyer ID: WB025 | City: Bhubaneswar | Buyer type: wholesaler | Requested product: Sambalpuri Ikat saree | Fabric: cotton | Budget per unit INR: 2500-3300 | Quantity: 20-60 | Manufacturing preference: any | Status: simulated
+
+Buyer ID: WB026 | City: Chennai | Buyer type: wholesaler | Requested product: men cotton kurta | Fabric: cotton | Budget per unit INR: 500-1000 | Quantity: 25-100 | Manufacturing preference: any | Status: simulated
+
+Buyer ID: WB027 | City: Pune | Buyer type: individual | Requested product: Sambalpuri Ikat saree | Fabric: cotton | Budget per unit INR: 3000-4000 | Quantity: 1-2 | Manufacturing preference: any | Status: simulated
+
+Buyer ID: WB028 | City: Delhi | Buyer type: individual | Requested product: Banarasi saree | Fabric: silk | Budget per unit INR: 4500-8000 | Quantity: 1-2 | Manufacturing preference: any | Status: simulated
+
+Buyer ID: WB029 | City: Bengaluru | Buyer type: individual | Requested product: women cotton kurta | Fabric: cotton | Budget per unit INR: 800-1800 | Quantity: 1-3 | Manufacturing preference: any | Status: simulated
+
+Buyer ID: WB030 | City: Hyderabad | Buyer type: wholesaler | Requested product: Pochampally Ikat saree | Fabric: cotton | Budget per unit INR: 2500-4500 | Quantity: 10-40 | Manufacturing preference: any | Status: simulated

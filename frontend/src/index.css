@@ -1,49 +1,41 @@
 @import "tailwindcss";
 
 @theme {
-  --color-forest: #234638;
-  --color-forest-dark: #193329;
-  --color-ivory: #F7F3E9;
-  --color-ivory-dark: #EDE6D4;
-  --color-gold: #B58A45;
-  --color-gold-light: #D4AE6A;
-  --color-terracotta: #A85D42;
-  --color-charcoal: #292923;
-  --color-muted: #5C5B52;
+  --color-maroon: #722F37;
+  --color-maroon-dark: #5A2229;
+  --color-ivory: #F7F3EA;
+  --color-gold: #B68B45;
+  --color-surface: #FFFCF6;
+  --color-beige: #EDE2D4;
+  --color-ink: #26231F;
   --font-serif: "Cormorant Garamond", Georgia, serif;
-  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter", "Noto Sans Devanagari", "Noto Sans Kannada", "Noto Sans Tamil", "Noto Sans Telugu", system-ui, -apple-system, sans-serif;
 }
 
 @layer base {
-  html {
-    scroll-behavior: smooth;
+  body {
+    background-color: #F7F3EA;
+    color: #26231F;
     font-family: var(--font-sans);
-    background-color: #F7F3E9;
-    color: #292923;
   }
 
-  h1, h2, h3, .font-serif-display {
+  h1, h2, h3, .font-heritage {
     font-family: var(--font-serif);
   }
 }
 
-/* Subtle woven-thread texture background */
-.weave-bg {
-  background-color: #F7F3E9;
-  background-image:
-    linear-gradient(90deg, rgba(181, 138, 69, 0.04) 1px, transparent 1px),
-    linear-gradient(0deg, rgba(181, 138, 69, 0.04) 1px, transparent 1px);
-  background-size: 28px 28px;
+/* Subtle textile border pattern utility */
+.weave-border-top {
+  border-top: 3px solid #B68B45;
+  background-image: linear-gradient(90deg, rgba(182, 139, 69, 0.14) 50%, transparent 50%);
+  background-size: 16px 100%;
 }
 
-.zari-divider {
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(181, 138, 69, 0.35) 20%,
-    rgba(181, 138, 69, 0.7) 50%,
-    rgba(181, 138, 69, 0.35) 80%,
-    transparent 100%
-  );
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

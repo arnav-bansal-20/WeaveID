@@ -1,0 +1,26 @@
+id,name,region,gender,image_path,status,manufacturing_method
+W076,Kalamkari saree,Andhra Pradesh,women,assets/clothing/signature_sarees/kalamkari_saree.webp,generated_illustration_unverified,unknown
+W077,Pat silk saree,Assam,women,assets/clothing/signature_sarees/pat_silk_saree.webp,generated_illustration_unverified,unknown
+W078,Jamdani saree,Bengal tradition,women,assets/clothing/signature_sarees/jamdani_saree.webp,generated_illustration_unverified,unknown
+W079,Bandhani saree,Gujarat,women,assets/clothing/signature_sarees/bandhani_saree.webp,generated_illustration_unverified,unknown
+W080,Gadwal saree,Telangana,women,assets/clothing/signature_sarees/gadwal_saree.webp,generated_illustration_unverified,unknown
+W081,Sungudi saree,Tamil Nadu,women,assets/clothing/signature_sarees/sungudi_saree.webp,generated_illustration_unverified,unknown
+W082,Chikankari kurta,Uttar Pradesh,men,assets/clothing/signature_kurtas/chikankari_kurta.webp,generated_illustration_unverified,unknown
+W083,Banarasi silk kurta,Uttar Pradesh,men,assets/clothing/signature_kurtas/banarasi_silk_kurta.webp,generated_illustration_unverified,unknown
+W084,Ikat kurta,Multiple regions,men,assets/clothing/signature_kurtas/ikat_kurta.webp,generated_illustration_unverified,unknown
+W085,Bagru print kurta,Rajasthan,men,assets/clothing/signature_kurtas/bagru_print_kurta.webp,generated_illustration_unverified,unknown
+W086,Khadi kurta,Multiple regions,men,assets/clothing/signature_kurtas/khadi_kurta.webp,generated_illustration_unverified,unknown
+W087,Tussar silk kurta,Multiple regions,men,assets/clothing/signature_kurtas/tussar_silk_kurta.webp,generated_illustration_unverified,unknown
+W088,Kalamkari kurta,Andhra Pradesh,men,assets/clothing/signature_kurtas/kalamkari_kurta.webp,generated_illustration_unverified,unknown
+W089,Bandhani kurta,Gujarat and Rajasthan,men,assets/clothing/signature_kurtas/bandhani_kurta.webp,generated_illustration_unverified,unknown
+W090,Kurta with Nehru jacket,Multiple regions,men,assets/clothing/signature_kurtas/kurta_with_nehru_jacket.webp,generated_illustration_unverified,unknown
+W091,Plain cotton saree,Unspecified,women,assets/clothing/everyday/sarees/plain_cotton_saree.webp,generated_illustration_unverified,unknown
+W092,Printed cotton saree,Unspecified,women,assets/clothing/everyday/sarees/printed_cotton_saree.webp,generated_illustration_unverified,unknown
+W093,Linen saree,Unspecified,women,assets/clothing/everyday/sarees/linen_saree.webp,generated_illustration_unverified,unknown
+W094,Chiffon saree,Unspecified,women,assets/clothing/everyday/sarees/chiffon_saree.webp,generated_illustration_unverified,unknown
+W095,Georgette saree,Unspecified,women,assets/clothing/everyday/sarees/georgette_saree.webp,generated_illustration_unverified,unknown
+W096,Soft silk saree,Unspecified,women,assets/clothing/everyday/sarees/soft_silk_saree.webp,generated_illustration_unverified,unknown
+W097,Office wear saree,Unspecified,women,assets/clothing/everyday/sarees/office_wear_saree.webp,generated_illustration_unverified,unknown
+W098,Checked saree,Unspecified,women,assets/clothing/everyday/sarees/checked_saree.webp,generated_illustration_unverified,unknown
+W099,Striped saree,Unspecified,women,assets/clothing/everyday/sarees/striped_saree.webp,generated_illustration_unverified,unknown
+W100,Straight cotton kurta,Unspecified,women,assets/clothing/everyday/womenswear/straight_cotton_kurta.webp,generated_illustration_unverified,unknown

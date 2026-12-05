@@ -1,0 +1,15 @@
+WEAVEID | FABRIC MATERIALS REFERENCE
+General educational reference, not verified product metadata. Visual clues are hypotheses, never proof of fibre composition.
+
+Cotton: Cellulose fibre, often matte, breathable, soft and prone to creasing. Used in daily sarees, kurtas, shirts and dhotis. Finishes and blends can change appearance.
+Silk: Protein fibre; often smooth with lustre and fluid or structured drape depending on weave. Mulberry silk, Muga, Eri and Tussar are distinct silk varieties. Synthetic fibres can imitate silk. Pure silk requires independent evidence.
+Wool: Animal fibre often warm, fuzzy or springy; used in shawls, jackets and winter wear. Pashmina is a fine cashmere fibre, not every soft shawl.
+Linen: Flax fibre, often crisp with visible slubs and creases. Used in shirts, sarees and kurtas. Slubs alone do not prove linen.
+Polyester: Synthetic fibre, available in matte or glossy forms, often wrinkle resistant. May be woven on handlooms or machines; material does not establish method.
+Viscose: Regenerated cellulose, often soft and fluid. Rayon is a broader terminology; confirm exact label.
+Blended fabrics: Two or more fibre types. Do not infer percentages visually. Request composition label or supplier declaration.
+Denim: A fabric construction, typically twill, not a fibre. Cotton denim and blended denim exist. In TextileClass-7 the original Denim class maps to Other material.
+Chiffon and georgette: Lightweight fabric constructions, not fibre names. Both may be silk or synthetic. Organza is a sheer crisp construction; velvet is a pile construction. Brocade is a decorative weave, not a fibre.
+Khadi: Hand-spun and handwoven cloth in its traditional meaning; can use cotton, silk or wool. A visual resemblance is not proof of khadi.
+
+Identification procedure: describe visible sheen, texture, drape, colour and pattern; suggest plausible fibres only; ask the artisan for composition; record evidence type (visual inference, declaration, document, independently verified). If unsupported, set material or purity to unknown. Never infer manufacturing method, price or origin from material alone.

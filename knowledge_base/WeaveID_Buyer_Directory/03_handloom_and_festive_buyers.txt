@@ -1,0 +1,19 @@
+WEAVEID | HANDLOOM AND FESTIVE BUYERS
+
+SIMULATED DEMONSTRATION DATA ONLY. All buyer profiles, budgets, locations of hypothetical demand and quantities are fictional. No real buyer identity, contact, consent, availability or order is implied. Currency INR; budgets per item before shipping and taxes. Quantity range is units per order.
+
+Buyer ID: WB017 | City: Guwahati | Buyer type: boutique | Requested product: Muga silk Mekhela Chador | Fabric: silk | Budget per unit INR: 8000-22000 | Quantity: 2-8 | Manufacturing preference: verified handwoven required | Status: simulated
+
+Buyer ID: WB018 | City: Srinagar | Buyer type: boutique | Requested product: shawl | Fabric: wool | Budget per unit INR: 2500-9000 | Quantity: 3-15 | Manufacturing preference: any | Status: simulated
+
+Buyer ID: WB019 | City: Amritsar | Buyer type: retailer | Requested product: Phulkari dupatta | Fabric: cotton | Budget per unit INR: 900-3000 | Quantity: 5-25 | Manufacturing preference: any | Status: simulated
+
+Buyer ID: WB020 | City: Delhi | Buyer type: boutique | Requested product: bridal saree | Fabric: silk | Budget per unit INR: 8000-25000 | Quantity: 2-8 | Manufacturing preference: any | Status: simulated
+
+Buyer ID: WB021 | City: Jodhpur | Buyer type: retailer | Requested product: men festive kurta | Fabric: silk blend | Budget per unit INR: 1500-4500 | Quantity: 5-20 | Manufacturing preference: any | Status: simulated
+
+Buyer ID: WB022 | City: Mumbai | Buyer type: boutique | Requested product: lehenga | Fabric: silk blend | Budget per unit INR: 4000-15000 | Quantity: 2-10 | Manufacturing preference: any | Status: simulated
+
+Buyer ID: WB023 | City: Bengaluru | Buyer type: boutique | Requested product: Sambalpuri Ikat saree | Fabric: cotton | Budget per unit INR: 3500-5000 | Quantity: 3-12 | Manufacturing preference: verified handwoven required | Status: simulated
+
+Buyer ID: WB024 | City: Kolkata | Buyer type: retailer | Requested product: handloom cotton saree | Fabric: cotton | Budget per unit INR: 2000-4500 | Quantity: 5-25 | Manufacturing preference: verified handwoven required | Status: simulated

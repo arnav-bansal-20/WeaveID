@@ -1,0 +1,19 @@
+WEAVEID | REGIONAL SAREE BUYERS
+
+SIMULATED DEMONSTRATION DATA ONLY. All buyer profiles, budgets, locations of hypothetical demand and quantities are fictional. No real buyer identity, contact, consent, availability or order is implied. Currency INR; budgets per item before shipping and taxes. Quantity range is units per order.
+
+Buyer ID: WB001 | City: Varanasi | Buyer type: boutique | Requested product: Banarasi saree | Fabric: silk | Budget per unit INR: 4500-12000 | Quantity: 5-20 | Manufacturing preference: any | Status: simulated
+
+Buyer ID: WB002 | City: Chennai | Buyer type: retailer | Requested product: Kanjivaram saree | Fabric: silk | Budget per unit INR: 6000-18000 | Quantity: 3-15 | Manufacturing preference: any | Status: simulated
+
+Buyer ID: WB003 | City: Ahmedabad | Buyer type: boutique | Requested product: Patola saree | Fabric: silk | Budget per unit INR: 7000-25000 | Quantity: 2-10 | Manufacturing preference: any | Status: simulated
+
+Buyer ID: WB004 | City: Bhubaneswar | Buyer type: retailer | Requested product: Sambalpuri Ikat saree | Fabric: cotton | Budget per unit INR: 3200-4500 | Quantity: 5-15 | Manufacturing preference: any | Status: simulated
+
+Buyer ID: WB005 | City: Pune | Buyer type: boutique | Requested product: Paithani saree | Fabric: silk | Budget per unit INR: 6000-18000 | Quantity: 2-10 | Manufacturing preference: any | Status: simulated
+
+Buyer ID: WB006 | City: Kolkata | Buyer type: retailer | Requested product: Baluchari saree | Fabric: silk | Budget per unit INR: 4000-10000 | Quantity: 3-15 | Manufacturing preference: any | Status: simulated
+
+Buyer ID: WB007 | City: Bengaluru | Buyer type: retailer | Requested product: Mysore silk saree | Fabric: silk | Budget per unit INR: 3500-9000 | Quantity: 3-15 | Manufacturing preference: any | Status: simulated
+
+Buyer ID: WB008 | City: Kochi | Buyer type: retailer | Requested product: Kasavu saree | Fabric: cotton | Budget per unit INR: 1500-3500 | Quantity: 5-25 | Manufacturing preference: any | Status: simulated

@@ -1,55 +1,39 @@
+"""Authentication and user registration schemas."""
+
 from __future__ import annotations
 
-import uuid
-from datetime import datetime
 from typing import Literal
 
-from pydantic import EmailStr, Field, field_validator
-
-from app.schemas.common import ORMResponse, StrictRequest
+from pydantic import BaseModel, EmailStr, Field
 
 
-class RegisterRequest(StrictRequest):
+class UserRegisterRequest(BaseModel):
     email: EmailStr
-    password: str = Field(min_length=10, max_length=128)
-    # Admins are provisioned out-of-band (seed/CLI), never via public registration.
-    role: Literal["weaver", "buyer"]
-    display_name: str = Field(min_length=2, max_length=120)
-
-    @field_validator("password")
-    @classmethod
-    def _password_strength(cls, v: str) -> str:
-        has_alpha = any(c.isalpha() for c in v)
-        has_digit = any(c.isdigit() for c in v)
-        if not (has_alpha and has_digit):
-            raise ValueError("password must contain at least one letter and one digit")
-        return v
+    password: str = Field(min_length=8, max_length=128)
+    full_name: str = Field(min_length=2, max_length=150)
+    role: Literal["artisan", "buyer", "admin"] = "artisan"
+    state: str = Field(default="", max_length=100)
+    village_or_town: str = Field(default="", max_length=150)
+    preferred_language: str = Field(default="hi", max_length=64)
+    city: str = Field(default="", max_length=100)
+    buyer_type: str = Field(default="individual", max_length=64)
 
 
-class LoginRequest(StrictRequest):
+class UserLoginRequest(BaseModel):
     email: EmailStr
     password: str = Field(min_length=1, max_length=128)
 
 
-class RefreshRequest(StrictRequest):
-    refresh_token: str = Field(min_length=20, max_length=256)
-
-
-class LogoutRequest(StrictRequest):
-    refresh_token: str = Field(min_length=20, max_length=256)
-
-
-class TokenResponse(ORMResponse):
-    access_token: str
-    token_type: str = "bearer"  # noqa: S105
-    expires_in: int
-    refresh_token: str
-
-
-class UserOut(ORMResponse):
-    id: uuid.UUID
-    email: str
+class UserSummary(BaseModel):
+    id: int
+    email: EmailStr
+    full_name: str
     role: str
-    display_name: str
     is_active: bool
-    created_at: datetime
+
+
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    expires_in: int
+    user: UserSummary

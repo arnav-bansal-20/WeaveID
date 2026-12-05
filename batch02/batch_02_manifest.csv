@@ -1,0 +1,26 @@
+id,name,region,gender,image_path,status,manufacturing_method
+W026,Bundelkhandi kurta and dhoti,Madhya Pradesh,men,assets/clothing/regional/men/madhya_pradesh_men.webp,generated_illustration_unverified,unknown
+W027,Paithani Nauvari saree,Maharashtra,women,assets/clothing/regional/women/maharashtra_women.webp,generated_illustration_unverified,unknown
+W028,Kurta Dhotar and Pheta,Maharashtra,men,assets/clothing/regional/men/maharashtra_men.webp,generated_illustration_unverified,unknown
+W029,Phanek and Innaphi,Manipur,women,assets/clothing/regional/women/manipur_women.webp,generated_illustration_unverified,unknown
+W030,Kurta Pheijom and turban,Manipur,men,assets/clothing/regional/men/manipur_men.webp,generated_illustration_unverified,unknown
+W031,Khasi Jainsem,Meghalaya,women,assets/clothing/regional/women/meghalaya_women.webp,generated_illustration_unverified,unknown
+W032,Khasi Jymphong,Meghalaya,men,assets/clothing/regional/men/meghalaya_men.webp,generated_illustration_unverified,unknown
+W033,Puanchei,Mizoram,women,assets/clothing/regional/women/mizoram_women.webp,generated_illustration_unverified,unknown
+W034,Puan wrap and shirt,Mizoram,men,assets/clothing/regional/men/mizoram_men.webp,generated_illustration_unverified,unknown
+W035,Angami woven skirt and shawl,Nagaland,women,assets/clothing/regional/women/nagaland_women.webp,generated_illustration_unverified,unknown
+W036,Angami kilt and shawl,Nagaland,men,assets/clothing/regional/men/nagaland_men.webp,generated_illustration_unverified,unknown
+W037,Sambalpuri Ikat saree,Odisha,women,assets/clothing/regional/women/odisha_women.webp,generated_illustration_unverified,unknown
+W038,Sambalpuri kurta and dhoti,Odisha,men,assets/clothing/regional/men/odisha_men.webp,generated_illustration_unverified,unknown
+W039,Patiala suit with Phulkari,Punjab,women,assets/clothing/regional/women/punjab_women.webp,generated_illustration_unverified,unknown
+W040,Punjabi kurta pajama,Punjab,men,assets/clothing/regional/men/punjab_men.webp,generated_illustration_unverified,unknown
+W041,Bandhani Ghagra Choli,Rajasthan,women,assets/clothing/regional/women/rajasthan_women.webp,generated_illustration_unverified,unknown
+W042,Angarkha dhoti and Safa,Rajasthan,men,assets/clothing/regional/men/rajasthan_men.webp,generated_illustration_unverified,unknown
+W043,Bhutia Kho and Pangden,Sikkim,women,assets/clothing/regional/women/sikkim_women.webp,generated_illustration_unverified,unknown
+W044,Bhutia Kho,Sikkim,men,assets/clothing/regional/men/sikkim_men.webp,generated_illustration_unverified,unknown
+W045,Kanjivaram saree,Tamil Nadu,women,assets/clothing/regional/women/tamil_nadu_women.webp,generated_illustration_unverified,unknown
+W046,Silk shirt and Veshti,Tamil Nadu,men,assets/clothing/regional/men/tamil_nadu_men.webp,generated_illustration_unverified,unknown
+W047,Pochampally Ikat saree,Telangana,women,assets/clothing/regional/women/telangana_women.webp,generated_illustration_unverified,unknown
+W048,Ikat kurta and dhoti,Telangana,men,assets/clothing/regional/men/telangana_men.webp,generated_illustration_unverified,unknown
+W049,Rignai and Risa,Tripura,women,assets/clothing/regional/women/tripura_women.webp,generated_illustration_unverified,unknown
+W050,Kubai and Rikutu,Tripura,men,assets/clothing/regional/men/tripura_men.webp,generated_illustration_unverified,unknown

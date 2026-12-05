@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WeaveID Phase 5 — Simulated Escrow, Delivery Verification & Ledger Demo</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; max-width: 1020px; margin: 1.5rem auto; padding: 0 1rem; background: #faf8f5; color: #1f2937; }
+    .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 1rem 1.25rem; margin-bottom: 1rem; }
+    h1 { font-size: 1.4rem; margin-bottom: 0.2rem; }
+    h2 { font-size: 1.02rem; margin: 0 0 0.5rem 0; }
+    .row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin-top: 0.5rem; }
+    input, select { padding: 0.4rem 0.55rem; border: 1px solid #d1d5db; border-radius: 6px; }
+    button { padding: 0.45rem 0.9rem; border-radius: 6px; border: 0; background: #1f4d3a; color: #fff; cursor: pointer; }
+    button.sec { background: #374151; }
+    button.warn { background: #991b1b; }
+    .sim-banner { background: #fef3c7; border: 1px solid #f59e0b; padding: 0.55rem 0.85rem; border-radius: 8px; font-size: 0.88rem; margin-bottom: 1rem; }
+    pre { background: #f9fafb; border: 1px solid #e5e7eb; padding: 0.65rem; border-radius: 6px; max-height: 240px; overflow: auto; font-size: 0.8rem; }
+  </style>
+</head>
+<body>
+  <h1>WeaveID Phase 5 — Simulated Milestone Escrow & Ledger Demo</h1>
+  <div class="sim-banner">
+    <strong>Simulated Payment Mode Only:</strong> All balances are integer paise tracked in a simulated escrow ledger. No real UPI, bank transfer, or payment gateway credentials are used.
+  </div>
+
+  <div class="card">
+    <h2>1. Authenticate Artisan + Buyer Accounts & Create Confirmed Sambalpuri Ikat Order (₹35,000)</h2>
+    <div class="row">
+      <button onclick="bootstrapOrder()">Bootstrap Artisan, Buyer, Fingerprint & Confirmed Order</button>
+    </div>
+    <pre id="out-setup">Not started.</pre>
+  </div>
+
+  <div class="card">
+    <h2>2. Create Escrow Account & Fund 100% (Buyer Simulated Confirmation)</h2>
+    <div class="row">
+      <button onclick="createEscrow()">Create Escrow (30% / 30% / 40%)</button>
+      <button onclick="fundEscrow()">Fund Escrow ₹35,000</button>
+    </div>
+    <pre id="out-escrow">No escrow yet.</pre>
+  </div>
+
+  <div class="card">
+    <h2>3. Milestone 1 & Milestone 2 — Evidence, Buyer Review, Approval & Payout</h2>
+    <div class="row">
+      <button onclick="runMilestone(1)">M1: Yarn Evidence + Review + Release ₹9,975</button>
+      <button onclick="runMilestone(2)">M2: Weaving Evidence + Review + Release ₹9,975</button>
+    </div>
+    <pre id="out-m12">Milestones waiting.</pre>
+  </div>
+
+  <div class="card">
+    <h2>4. Dispatch with Fingerprint Lock, Delivery Verify, Receipt Confirm & Final M3 Release</h2>
+    <div class="row">
+      <input type="file" id="verify-file" accept="image/*" />
+      <button onclick="dispatchAndVerify()">Dispatch, Verify Fabric & Confirm Receipt</button>
+      <button onclick="releaseFinalMilestone()">Accept Delivery & Release M3 ₹13,300 + Commission ₹1,750</button>
+    </div>
+    <pre id="out-delivery">Delivery not dispatched yet.</pre>
+  </div>
+
+  <div class="card">
+    <h2>5. Transaction Ledger, Balance Reconciliation & SHA-256 Chain Integrity</h2>
+    <div class="row">
+      <button class="sec" onclick="loadLedgerAndIntegrity()">Refresh Ledger, Reconciliation & Integrity</button>
+      <button class="warn" onclick="openSampleDispute()">Open Sample Dispute (if active)</button>
+    </div>
+    <pre id="out-ledger">No ledger events loaded.</pre>
+  </div>
+
+  <script>
+    const state = {
+      artisanToken: null,
+      buyerToken: null,
+      productId: null,
+      fingerprintId: null,
+      orderId: null,
+      escrowId: null,
+      milestones: [],
+    };
+
+    async function api(path, token, opts = {}) {
+      const headers = { ...(opts.headers || {}) };
+      if (token) headers["Authorization"] = "Bearer " + token;
+      const res = await fetch(path, { ...opts, headers });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(res.status + ": " + JSON.stringify(data));
+      return data;
+    }
+
+    async function registerOrLogin(email, password, role, fullName) {
+      try {
+        await api("/api/auth/register", null, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password, role, full_name: fullName }),
+        });
+      } catch (e) { /* already exists */ }
+      const login = await api("/api/auth/login", null, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      return login.access_token;
+    }
+
+    async function makeTinyPngBlob() {
+      const c = document.createElement("canvas");
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#8c2f39";
+      ctx.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 256; i += 16) {
+        ctx.fillStyle = i % 32 === 0 ? "#f4d35e" : "#1d3557";
+        ctx.fillRect(i, 0, 6, 256);
+        ctx.fillRect(0, i, 256, 4);
+      }
+      return await new Promise(r => c.toBlob(r, "image/png"));
+    }
+
+    async function bootstrapOrder() {
+      const out = document.getElementById("out-setup");
+      try {
+        const suffix = Date.now();
+        state.artisanToken = await registerOrLogin("p5_artisan_" + suffix + "@weaveid.in", "Artisan!1234", "artisan", "Sambalpuri Weaver Demo");
+        state.buyerToken = await registerOrLogin("p5_buyer_" + suffix + "@weaveid.in", "Buyer!1234", "buyer", "Handloom Buyer Demo");
+
+        await api("/api/artisans/me", state.artisanToken, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ state: "Odisha", city: "Sambalpur", textile_specialization: "Sambalpuri Ikat", years_of_experience: 14, preferred_language: "or" }),
+        });
+
+        const prod = await api("/api/products", state.artisanToken, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: "Sambalpuri Silk Ikat Batch",
+            description: "Handwoven double ikat festive saree order",
+            clothing_category: "signature_sarees",
+            fabric_material: "Mulberry Silk",
+            textile_style: "Sambalpuri Ikat",
+            region: "Sambalpur, Odisha",
+            manufacturing_claim: "handwoven",
+            asking_price_paise: 3500000,
+            production_cost_paise: 2400000,
+            minimum_acceptable_price_paise: 3100000,
+            max_discount_pct: "10.00",
+            available_stock: 5
+          }),
+        });
+        state.productId = prod.id;
+        const pubCard = await api("/api/chat/voice-proposal", state.artisanToken, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ proposed_action: "publish_listing", product_id: prod.id, quantity: 5, unit_price_paise: 3500000 }),
+        });
+        await api(`/api/approvals/${pubCard.approval_id}/approve`, state.artisanToken, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ reason: "Approve publish listing", idempotency_key: "pub-" + suffix }),
+        });
+
+        const imgBlob = await makeTinyPngBlob();
+        const fd = new FormData();
+        fd.append("product_id", String(prod.id));
+        fd.append("piece_code", "SAMB-" + suffix);
+        fd.append("region_label", "center_pallu");
+        fd.append("file", imgBlob, "sambalpuri_swatch.png");
+        const fp = await api("/api/fingerprints/register", state.artisanToken, { method: "POST", body: fd });
+        state.fingerprintId = fp.fingerprint_id;
+
+        const order = await api("/api/orders", state.buyerToken, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ product_id: prod.id, quantity: 1, unit_price_paise: 3500000 }),
+        });
+        state.orderId = order.id;
+
+        const reqCard = await api(`/api/orders/${order.id}/request-confirmation`, state.artisanToken, { method: "POST" });
+        await api(`/api/approvals/${reqCard.approval_id}/approve`, state.artisanToken, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ reason: "Confirming Sambalpuri Ikat order", idempotency_key: "conf-" + suffix }),
+        });
+
+        out.textContent = JSON.stringify({ productId: prod.id, fingerprintId: fp.fingerprint_id, orderId: order.id, grossINR: 35000 }, null, 2);
+      } catch (e) {
+        out.textContent = "Error: " + e.message;
+      }
+    }
+
+    async function createEscrow() {
+      const out = document.getElementById("out-escrow");
+      try {
+        const esc = await api(`/api/orders/${state.orderId}/escrow`, state.buyerToken, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({}) });
+        state.escrowId = esc.id;
+        state.milestones = esc.milestones;
+        out.textContent = JSON.stringify(esc, null, 2);
+      } catch (e) { out.textContent = "Error: " + e.message; }
+    }
+
+    async function fundEscrow() {
+      const out = document.getElementById("out-escrow");
+      try {
+        const esc = await api(`/api/escrow/${state.escrowId}/fund`, state.buyerToken, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ expected_amount_paise: 3500000, buyer_confirmed: true, idempotency_key: "fund-" + state.escrowId }),
+        });
+        state.milestones = esc.milestones;
+        out.textContent = JSON.stringify(esc, null, 2);
+      } catch (e) { out.textContent = "Error: " + e.message; }
+    }
+
+    async function runMilestone(seq) {
+      const out = document.getElementById("out-m12");
+      try {
+        const m = state.milestones.find(x => x.sequence_order === seq);
+        const fd = new FormData();
+        fd.append("evidence_type", m.required_evidence_type);
+        fd.append("description", `Demo evidence for milestone ${seq}`);
+        fd.append("file", await makeTinyPngBlob(), `m${seq}_evidence.png`);
+        await api(`/api/escrow/${state.escrowId}/milestones/${m.id}/evidence`, state.artisanToken, { method: "POST", body: fd });
+        await api(`/api/escrow/${state.escrowId}/milestones/${m.id}/submit`, state.artisanToken, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ note: "Ready for buyer check" }) });
+        await api(`/api/escrow/${state.escrowId}/milestones/${m.id}/review`, state.buyerToken, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ approved: true, comments: "Verified milestone progress" }) });
+        await api(`/api/escrow/${state.escrowId}/milestones/${m.id}/request-approval`, state.artisanToken, { method: "POST" });
+        const esc = await api(`/api/escrow/${state.escrowId}/milestones/${m.id}/release`, state.buyerToken, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ idempotency_key: `rel-m${seq}-${state.escrowId}` }),
+        });
+        state.milestones = esc.milestones;
+        out.textContent = JSON.stringify(esc, null, 2);
+      } catch (e) { out.textContent = "Error: " + e.message; }
+    }
+
+    async function dispatchAndVerify() {
+      const out = document.getElementById("out-delivery");
+      try {
+        await api(`/api/orders/${state.orderId}/dispatch`, state.artisanToken, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            shipping_reference: "AWB-SAMB-5001",
+            courier_name: "India Post Speed Post",
+            expected_delivery_date: "2026-12-10",
+            final_product_evidence_note: "Dispatched sealed parcel",
+            fingerprint_id: state.fingerprintId
+          }),
+        });
+        await api(`/api/orders/${state.orderId}/delivery/confirm-receipt`, state.buyerToken, { method: "POST" });
+        const fileInput = document.getElementById("verify-file");
+        const fd = new FormData();
+        const blob = fileInput.files[0] || await makeTinyPngBlob();
+        fd.append("file", blob, "delivery_verify.png");
+        const ver = await api(`/api/orders/${state.orderId}/delivery/verify`, state.buyerToken, { method: "POST", body: fd });
+        out.textContent = JSON.stringify(ver, null, 2);
+      } catch (e) { out.textContent = "Error: " + e.message; }
+    }
+
+    async function releaseFinalMilestone() {
+      const out = document.getElementById("out-delivery");
+      try {
+        const delivery = await api(`/api/orders/${state.orderId}/delivery`, state.buyerToken);
+        const manualNeeded = delivery.verification_status !== "MATCH";
+        await api(`/api/orders/${state.orderId}/delivery/accept`, state.buyerToken, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ manual_review_approved: manualNeeded, manual_review_note: manualNeeded ? "Buyer manual confirmation" : "" }),
+        });
+        const m3 = state.milestones.find(x => x.sequence_order === 3);
+        const fd = new FormData();
+        fd.append("evidence_type", m3.required_evidence_type);
+        fd.append("description", "Final delivery handoff evidence");
+        await api(`/api/escrow/${state.escrowId}/milestones/${m3.id}/evidence`, state.artisanToken, { method: "POST", body: fd });
+        await api(`/api/escrow/${state.escrowId}/milestones/${m3.id}/request-approval`, state.artisanToken, { method: "POST" });
+        const esc = await api(`/api/escrow/${state.escrowId}/milestones/${m3.id}/release`, state.buyerToken, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ idempotency_key: `rel-m3-${state.escrowId}` }),
+        });
+        out.textContent = JSON.stringify(esc, null, 2);
+        await loadLedgerAndIntegrity();
+      } catch (e) { out.textContent = "Error: " + e.message; }
+    }
+
+    async function loadLedgerAndIntegrity() {
+      const out = document.getElementById("out-ledger");
+      try {
+        const [ledger, recon, integrity] = await Promise.all([
+          api(`/api/escrow/${state.escrowId}/ledger`, state.buyerToken),
+          api(`/api/escrow/${state.escrowId}/reconciliation`, state.buyerToken),
+          api(`/api/escrow/${state.escrowId}/integrity`, state.buyerToken),
+        ]);
+        out.textContent = JSON.stringify({ reconciliation: recon, integrity, event_count: ledger.length, events: ledger }, null, 2);
+      } catch (e) { out.textContent = "Error: " + e.message; }
+    }
+
+    async function openSampleDispute() {
+      const out = document.getElementById("out-ledger");
+      try {
+        const disp = await api(`/api/orders/${state.orderId}/disputes`, state.buyerToken, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ reason: "Quality check requested", description: "Buyer opened sample dispute freeze test" }),
+        });
+        out.textContent = JSON.stringify(disp, null, 2);
+      } catch (e) { out.textContent = "Error: " + e.message; }
+    }
+  </script>
+</body>
+</html>

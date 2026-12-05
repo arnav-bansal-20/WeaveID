@@ -1,0 +1,1 @@
+AI-generated illustrative catalogue assets only. This batch contains W101-W123 as individual WebP files extracted from a 5x5 generated sheet; the last two sheet cells were intentionally blank. Assets are for prototype marketplace catalogue use, not verified artisan photographs, origin proof, or authentication/training evidence. Review each image before use.

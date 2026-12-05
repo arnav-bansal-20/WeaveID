@@ -1,0 +1,19 @@
+WEAVEID | EVERYDAY CLOTHING BUYERS
+
+SIMULATED DEMONSTRATION DATA ONLY. All buyer profiles, budgets, locations of hypothetical demand and quantities are fictional. No real buyer identity, contact, consent, availability or order is implied. Currency INR; budgets per item before shipping and taxes. Quantity range is units per order.
+
+Buyer ID: WB009 | City: Delhi | Buyer type: retailer | Requested product: women cotton kurta | Fabric: cotton | Budget per unit INR: 600-1500 | Quantity: 10-50 | Manufacturing preference: any | Status: simulated
+
+Buyer ID: WB010 | City: Bengaluru | Buyer type: boutique | Requested product: women printed kurti | Fabric: cotton | Budget per unit INR: 800-1800 | Quantity: 5-20 | Manufacturing preference: any | Status: simulated
+
+Buyer ID: WB011 | City: Mumbai | Buyer type: retailer | Requested product: men cotton kurta | Fabric: cotton | Budget per unit INR: 700-1600 | Quantity: 10-40 | Manufacturing preference: any | Status: simulated
+
+Buyer ID: WB012 | City: Hyderabad | Buyer type: retailer | Requested product: everyday saree | Fabric: cotton | Budget per unit INR: 1000-2500 | Quantity: 10-30 | Manufacturing preference: any | Status: simulated
+
+Buyer ID: WB013 | City: Jaipur | Buyer type: boutique | Requested product: women block print kurta | Fabric: cotton | Budget per unit INR: 900-2200 | Quantity: 5-20 | Manufacturing preference: any | Status: simulated
+
+Buyer ID: WB014 | City: Lucknow | Buyer type: retailer | Requested product: men chikankari kurta | Fabric: cotton | Budget per unit INR: 1000-2500 | Quantity: 5-25 | Manufacturing preference: any | Status: simulated
+
+Buyer ID: WB015 | City: Indore | Buyer type: retailer | Requested product: women kurta palazzo set | Fabric: cotton | Budget per unit INR: 1200-2500 | Quantity: 5-25 | Manufacturing preference: any | Status: simulated
+
+Buyer ID: WB016 | City: Surat | Buyer type: wholesaler | Requested product: everyday saree | Fabric: polyester | Budget per unit INR: 300-900 | Quantity: 30-100 | Manufacturing preference: machine-made accepted | Status: simulated

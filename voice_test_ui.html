@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WeaveID Voice Agent — Isolated LiveKit Test</title>
+  <script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    body {
+      max-width: 760px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      background: #faf8f5;
+      color: #1f2937;
+    }
+    h1 { font-size: 1.4rem; margin-bottom: 0.25rem; }
+    .sub { color: #4b5563; font-size: 0.9rem; margin-bottom: 1.25rem; }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .controls { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+    button {
+      padding: 0.55rem 1rem;
+      border-radius: 7px;
+      border: 1px solid #d1d5db;
+      background: #fff;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    #btn-start { background: #166534; color: #fff; border-color: #166534; }
+    #btn-end { background: #991b1b; color: #fff; border-color: #991b1b; }
+    .status-row { display: grid; grid-template-columns: 140px 1fr; gap: 0.35rem 0.75rem; font-size: 0.9rem; }
+    .label { font-weight: 600; color: #374151; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; word-break: break-all; }
+    #transcript, #log {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      padding: 0.75rem;
+      min-height: 110px;
+      max-height: 220px;
+      overflow-y: auto;
+      font-size: 0.88rem;
+      white-space: pre-wrap;
+    }
+    .err { color: #b91c1c; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <h1>WeaveID Multilingual Voice Agent — Isolated Test UI</h1>
+  <div class="sub">
+    Local WebRTC test interface using official <code>livekit-client</code> SDK. Lyzr API key stays server-side.
+  </div>
+
+  <div class="card">
+    <div class="controls">
+      <button id="btn-start" type="button">Start Call</button>
+      <button id="btn-end" type="button" disabled>End Call</button>
+      <button id="btn-mute" type="button" disabled>Mute</button>
+      <button id="btn-unmute" type="button" disabled>Unmute</button>
+    </div>
+    <div class="status-row">
+      <div class="label">Call Status:</div><div id="status-text">Idle</div>
+      <div class="label">Microphone:</div><div id="mic-text">Inactive</div>
+      <div class="label">Agent Audio:</div><div id="agent-text">Not connected</div>
+      <div class="label">Room Name:</div><div id="room-text" class="mono">-</div>
+      <div class="label">LiveKit URL:</div><div id="url-text" class="mono">-</div>
+    </div>
+    <div id="error-box" class="err" style="margin-top:0.6rem;"></div>
+  </div>
+
+  <div class="card">
+    <div class="label" style="margin-bottom:0.4rem;">Live Transcription (if emitted by agent)</div>
+    <div id="transcript">No transcription segments yet.</div>
+  </div>
+
+  <div class="card">
+    <div class="label" style="margin-bottom:0.4rem;">Connection Log</div>
+    <div id="log"></div>
+  </div>
+
+  <div id="audio-container" aria-hidden="true"></div>
+
+  <script>
+    const btnStart = document.getElementById("btn-start");
+    const btnEnd = document.getElementById("btn-end");
+    const btnMute = document.getElementById("btn-mute");
+    const btnUnmute = document.getElementById("btn-unmute");
+    const statusText = document.getElementById("status-text");
+    const micText = document.getElementById("mic-text");
+    const agentText = document.getElementById("agent-text");
+    const roomText = document.getElementById("room-text");
+    const urlText = document.getElementById("url-text");
+    const errorBox = document.getElementById("error-box");
+    const transcriptEl = document.getElementById("transcript");
+    const logEl = document.getElementById("log");
+    const audioContainer = document.getElementById("audio-container");
+
+    let room = null;
+    let activeRoomName = null;
+    let ending = false;
+    let hasTranscript = false;
+
+    function addLog(msg) {
+      const ts = new Date().toLocaleTimeString();
+      logEl.textContent += `[${ts}] ${msg}\n`;
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    function appendTranscript(speaker, text, isFinal) {
+      if (!text || !text.trim()) return;
+      if (!hasTranscript) {
+        transcriptEl.textContent = "";
+        hasTranscript = true;
+      }
+      const tag = isFinal === false ? " (partial)" : "";
+      transcriptEl.textContent += `${speaker}${tag}: ${text.trim()}\n`;
+      transcriptEl.scrollTop = transcriptEl.scrollHeight;
+    }
+
+    function setError(msg) {
+      errorBox.textContent = msg || "";
+      if (msg) addLog(`ERROR: ${msg}`);
+    }
+
+    function setUiConnected(connected, muted = false) {
+      btnStart.disabled = connected;
+      btnEnd.disabled = !connected;
+      btnMute.disabled = !connected || muted;
+      btnUnmute.disabled = !connected || !muted;
+    }
+
+    async function endSessionOnServer(roomName, useBeacon = false) {
+      if (!roomName) return;
+      const payload = JSON.stringify({ roomName });
+      if (useBeacon && navigator.sendBeacon) {
+        navigator.sendBeacon("/api/voice/end", new Blob([payload], { type: "application/json" }));
+        return;
+      }
+      try {
+        const res = await fetch("/api/voice/end", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: payload,
+          keepalive: true,
+        });
+        const data = await res.json().catch(() => ({}));
+        addLog(`Ended session on server (room=${roomName}, HTTP ${res.status}, statusCode=${data.statusCode ?? res.status})`);
+      } catch (err) {
+        addLog(`Warning: Failed to reach /api/voice/end (${err.message})`);
+      }
+    }
+
+    async function cleanupCall(reason = "Call ended") {
+      if (ending) return;
+      ending = true;
+      const roomToEnd = activeRoomName;
+      activeRoomName = null;
+      try {
+        if (room) {
+          try { await room.disconnect(); } catch (_) {}
+          room = null;
+        }
+        audioContainer.innerHTML = "";
+        if (roomToEnd) {
+          await endSessionOnServer(roomToEnd);
+        }
+      } finally {
+        statusText.textContent = reason;
+        micText.textContent = "Inactive";
+        agentText.textContent = "Disconnected";
+        setUiConnected(false, false);
+        ending = false;
+      }
+    }
+
+    btnStart.addEventListener("click", async () => {
+      setError("");
+      if (!window.LivekitClient || !window.LivekitClient.Room) {
+        setError("LiveKit client SDK failed to load from CDN. Check internet access.");
+        return;
+      }
+
+      btnStart.disabled = true;
+      statusText.textContent = "Requesting session...";
+      addLog("Calling /api/voice/start...");
+
+      let session;
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 30000);
+        const res = await fetch("/api/voice/start", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ userIdentity: "weaveid_voice_test_user" }),
+          signal: controller.signal,
+        });
+        clearTimeout(timer);
+        session = await res.json();
+        if (!res.ok) {
+          throw new Error(session.error || `HTTP ${res.status}`);
+        }
+      } catch (err) {
+        setError(`Session creation failed: ${err.name === "AbortError" ? "Timed out" : err.message}`);
+        statusText.textContent = "Failed";
+        btnStart.disabled = false;
+        return;
+      }
+
+      activeRoomName = session.roomName;
+      roomText.textContent = session.roomName;
+      urlText.textContent = session.livekitUrl;
+      addLog(`Session created (HTTP ${session.statusCode}, ${session.elapsedSeconds}s, room=${session.roomName})`);
+
+      const { Room, RoomEvent, Track } = window.LivekitClient;
+      room = new Room({ adaptiveStream: true, dynacast: true });
+
+      room
+        .on(RoomEvent.Connected, () => {
+          statusText.textContent = "Connected";
+          addLog(`Connected to LiveKit room: ${room.name}`);
+        })
+        .on(RoomEvent.ParticipantConnected, (participant) => {
+          addLog(`Participant joined: ${participant.identity}`);
+          agentText.textContent = `Joined (${participant.identity})`;
+        })
+        .on(RoomEvent.TrackSubscribed, (track, _pub, participant) => {
+          if (track.kind === Track.Kind.Audio) {
+            const audioEl = track.attach();
+            audioEl.autoplay = true;
+            audioContainer.appendChild(audioEl);
+            audioEl.play().catch(() => {
+              addLog("Browser blocked autoplay; interact with page if audio is silent.");
+            });
+            agentText.textContent = `Audio streaming (${participant.identity})`;
+            addLog(`Subscribed to remote audio track from ${participant.identity}`);
+          }
+        })
+        .on(RoomEvent.TrackUnsubscribed, (track) => {
+          track.detach().forEach((el) => el.remove());
+        })
+        .on(RoomEvent.ActiveSpeakersChanged, (speakers) => {
+          if (speakers.length > 0) {
+            const ids = speakers.map((s) => s.identity).join(", ");
+            statusText.textContent = `Active speaker: ${ids}`;
+          } else if (room && room.state === "connected") {
+            statusText.textContent = "Connected (listening)";
+          }
+        })
+        .on(RoomEvent.Disconnected, () => {
+          addLog("Disconnected from LiveKit room.");
+          if (activeRoomName && !ending) {
+            cleanupCall("Disconnected");
+          }
+        });
+
+      if (RoomEvent.TranscriptionReceived) {
+        room.on(RoomEvent.TranscriptionReceived, (segments, participant) => {
+          for (const seg of segments) {
+            appendTranscript(participant?.identity || "Agent", seg.text, seg.final);
+          }
+        });
+      }
+
+      if (typeof room.registerTextStreamHandler === "function") {
+        try {
+          room.registerTextStreamHandler("lk.transcription", (reader, participant) => {
+            (async () => {
+              let full = "";
+              for await (const chunk of reader) {
+                full += chunk;
+              }
+              appendTranscript(participant?.identity || "Transcript", full, true);
+            })();
+          });
+        } catch (err) {
+          addLog(`Text stream handler note: ${err.message}`);
+        }
+      }
+
+      try {
+        statusText.textContent = "Connecting to LiveKit...";
+        await room.connect(session.livekitUrl, session.token);
+
+        statusText.textContent = "Requesting microphone...";
+        await room.localParticipant.setMicrophoneEnabled(true);
+        micText.textContent = "Live (Unmuted)";
+        statusText.textContent = "Connected — Speak in Hindi, Kannada, or English";
+        setUiConnected(true, false);
+        addLog("Microphone streaming enabled.");
+      } catch (err) {
+        const msg = err && err.name === "NotAllowedError"
+          ? "Microphone permission denied by browser."
+          : err && err.name === "NotFoundError"
+          ? "No microphone device found."
+          : `LiveKit/Microphone connection failed: ${err?.message || err}`;
+        setError(msg);
+        await cleanupCall("Connection failed");
+      }
+    });
+
+    btnMute.addEventListener("click", async () => {
+      if (!room) return;
+      try {
+        await room.localParticipant.setMicrophoneEnabled(false);
+        micText.textContent = "Muted";
+        setUiConnected(true, true);
+        addLog("Microphone muted.");
+      } catch (err) {
+        setError(`Failed to mute: ${err.message}`);
+      }
+    });
+
+    btnUnmute.addEventListener("click", async () => {
+      if (!room) return;
+      try {
+        await room.localParticipant.setMicrophoneEnabled(true);
+        micText.textContent = "Live (Unmuted)";
+        setUiConnected(true, false);
+        addLog("Microphone unmuted.");
+      } catch (err) {
+        setError(`Failed to unmute: ${err.message}`);
+      }
+    });
+
+    btnEnd.addEventListener("click", async () => {
+      addLog("Ending call...");
+      await cleanupCall("Ended by user");
+    });
+
+    window.addEventListener("pagehide", () => {
+      if (activeRoomName) {
+        endSessionOnServer(activeRoomName, true);
+        activeRoomName = null;
+      }
+    });
+  </script>
+</body>
+</html>

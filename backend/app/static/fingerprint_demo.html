@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WeaveID — Fabric Fingerprint & Verification Technical Demo</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; background: #faf8f5; color: #1f2937; }
+    .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 1.1rem 1.3rem; margin-bottom: 1rem; }
+    h1 { font-size: 1.45rem; margin-bottom: 0.25rem; }
+    h2 { font-size: 1.1rem; margin-top: 0; }
+    .muted { color: #4b5563; font-size: 0.9rem; }
+    label { display: block; font-weight: 600; margin-top: 0.6rem; font-size: 0.9rem; }
+    input, select { width: 100%; max-width: 420px; padding: 0.45rem 0.6rem; margin-top: 0.25rem; border: 1px solid #d1d5db; border-radius: 6px; }
+    button { margin-top: 0.85rem; padding: 0.55rem 1.1rem; border-radius: 7px; border: 0; background: #1f4d3a; color: #fff; cursor: pointer; font-size: 0.95rem; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    pre { background: #f9fafb; border: 1px solid #e5e7eb; padding: 0.75rem; border-radius: 6px; overflow-x: auto; font-size: 0.85rem; }
+    .badge { display: inline-block; padding: 0.25rem 0.6rem; border-radius: 5px; font-weight: 700; font-size: 0.9rem; }
+    .MATCH { background: #dcfce7; color: #166534; }
+    .MISMATCH { background: #fee2e2; color: #991b1b; }
+    .UNCERTAIN, .INSUFFICIENT_IMAGE_QUALITY, .POSSIBLE_REUSED_IMAGE { background: #fef3c7; color: #92400e; }
+    img.viz { max-width: 100%; border-radius: 6px; border: 1px solid #d1d5db; margin-top: 0.75rem; }
+  </style>
+</head>
+<body>
+  <h1>WeaveID Fabric Fingerprinting — Isolated Verification Demo</h1>
+  <p class="muted">
+    Technical testing UI only (SIFT + ORB + RANSAC + DINOv2 + FAISS). Visual matching tests whether two photographs
+    show the same registered cloth region; it does not certify handloom origin or GI status.
+  </p>
+
+  <div class="card">
+    <h2>1. Artisan Login / Quick Demo Account</h2>
+    <label>Email</label>
+    <input id="email" type="email" value="demo_artisan@weaveid.local" />
+    <label>Password</label>
+    <input id="password" type="password" value="DemoArtisan!123" />
+    <div>
+      <button type="button" onclick="registerOrLogin()">Authenticate & Prepare Demo Product</button>
+    </div>
+    <p id="auth-status" class="muted"></p>
+  </div>
+
+  <div class="card">
+    <h2>2. Register Original Fabric Swatch</h2>
+    <label>Product ID</label>
+    <input id="reg-product-id" type="number" placeholder="Auto-filled after step 1" />
+    <label>Region Label (e.g., border, pallu, weave_closeup, overall)</label>
+    <input id="reg-region" type="text" value="weave_closeup" />
+    <label>Original Fabric Photograph (JPG / PNG / WEBP)</label>
+    <input id="reg-file" type="file" accept="image/*" />
+    <button type="button" onclick="registerFingerprint()">Register Fingerprint</button>
+    <pre id="reg-output">No fingerprint registered yet.</pre>
+  </div>
+
+  <div class="card">
+    <h2>3. Upload Verification Photograph & Compare</h2>
+    <label>Registered Fingerprint ID</label>
+    <input id="ver-fp-id" type="number" placeholder="Auto-filled after step 2" />
+    <label>Verification Fabric Photograph</label>
+    <input id="ver-file" type="file" accept="image/*" />
+    <button type="button" onclick="verifyFingerprint()">Verify Photograph</button>
+    <div id="ver-badge" style="margin-top:0.75rem;"></div>
+    <pre id="ver-output">No verification run yet.</pre>
+    <div id="viz-container"></div>
+  </div>
+
+  <script>
+    let jwtToken = "";
+
+    async function registerOrLogin() {
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      const statusEl = document.getElementById("auth-status");
+      statusEl.textContent = "Authenticating...";
+
+      let res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password })
+      });
+      if (res.status === 401) {
+        res = await fetch("/api/auth/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password, full_name: "Demo Artisan", role: "artisan", state: "Assam" })
+        });
+      }
+      const data = await res.json();
+      if (!res.ok) {
+        statusEl.textContent = "Auth failed: " + JSON.stringify(data);
+        return;
+      }
+      jwtToken = data.access_token;
+
+      // Ensure at least one demo product exists
+      const mine = await fetch("/api/products?mine=true", { headers: { Authorization: "Bearer " + jwtToken } });
+      const products = await mine.json();
+      let pid = products.length ? products[0].id : null;
+      if (!pid) {
+        const created = await fetch("/api/products", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: "Bearer " + jwtToken },
+          body: JSON.stringify({
+            name: "Demo Handloom Fabric Swatch",
+            clothing_category: "Saree",
+            fabric_material: "Silk",
+            production_cost_paise: 200000,
+            asking_price_paise: 350000,
+            minimum_acceptable_price_paise: 300000,
+            max_discount_pct: "10.00",
+            available_stock: 1
+          })
+        });
+        pid = (await created.json()).id;
+      }
+      document.getElementById("reg-product-id").value = pid;
+      statusEl.textContent = `Authenticated as ${email} | Demo Product ID: ${pid}`;
+    }
+
+    async function registerFingerprint() {
+      const out = document.getElementById("reg-output");
+      const file = document.getElementById("reg-file").files[0];
+      const productId = document.getElementById("reg-product-id").value;
+      const region = document.getElementById("reg-region").value;
+      if (!jwtToken || !productId || !file) {
+        out.textContent = "Please complete Step 1 and select a fabric image.";
+        return;
+      }
+      const form = new FormData();
+      form.append("product_id", productId);
+      form.append("region_label", region);
+      form.append("file", file);
+      out.textContent = "Extracting SIFT, ORB, and DINOv2 features...";
+      const res = await fetch("/api/fingerprints/register", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + jwtToken },
+        body: form
+      });
+      const data = await res.json();
+      out.textContent = JSON.stringify(data, null, 2);
+      if (res.ok && data.fingerprint_id) {
+        document.getElementById("ver-fp-id").value = data.fingerprint_id;
+      }
+    }
+
+    async function verifyFingerprint() {
+      const out = document.getElementById("ver-output");
+      const badge = document.getElementById("ver-badge");
+      const viz = document.getElementById("viz-container");
+      const fpId = document.getElementById("ver-fp-id").value;
+      const file = document.getElementById("ver-file").files[0];
+      if (!jwtToken || !fpId || !file) {
+        out.textContent = "Please register a fingerprint and select a verification image.";
+        return;
+      }
+      const form = new FormData();
+      form.append("file", file);
+      out.textContent = "Running hybrid verification (SHA-256, SIFT+RANSAC, ORB, DINOv2)...";
+      viz.innerHTML = "";
+      badge.innerHTML = "";
+      const res = await fetch(`/api/fingerprints/${fpId}/verify`, {
+        method: "POST",
+        headers: { Authorization: "Bearer " + jwtToken },
+        body: form
+      });
+      const data = await res.json();
+      out.textContent = JSON.stringify(data, null, 2);
+      if (data.verification_status) {
+        badge.innerHTML = `<span class="badge ${data.verification_status}">${data.verification_status}</span>`;
+      }
+      if (data.matching_visualization_url) {
+        viz.innerHTML = `<img class="viz" src="${data.matching_visualization_url}" alt="SIFT RANSAC Match Visualization" />`;
+      }
+    }
+  </script>
+</body>
+</html>

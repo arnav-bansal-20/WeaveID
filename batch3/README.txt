@@ -1,0 +1,1 @@
+AI generated prototype illustrations, cropped from a grid. Garment accuracy and origin not verified. Not actual artisan product photos or authentication evidence.

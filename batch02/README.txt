@@ -1,0 +1,1 @@
+AI-generated illustrative catalogue assets only. Cropped from one 5-by-5 sheet, not independent high-resolution renders. Garment construction and regional associations are intended labels and have not been independently verified. Review each asset before use. Do not use as real artisan product photos or authentication/training evidence.

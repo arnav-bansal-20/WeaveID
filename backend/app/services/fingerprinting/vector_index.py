@@ -3,19 +3,25 @@
 from __future__ import annotations
 
 import json
+import os
+import sys
 import threading
 from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
 
-try:
-    import faiss  # type: ignore
-
-    HAS_FAISS = True
-except ImportError:
+if sys.platform == "darwin" and os.environ.get("WEAVEID_FORCE_FAISS") != "1":
     faiss = None
     HAS_FAISS = False
+else:
+    try:
+        import faiss  # type: ignore
+
+        HAS_FAISS = True
+    except ImportError:
+        faiss = None
+        HAS_FAISS = False
 
 
 @dataclass

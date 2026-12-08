@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import signal
 import socket
 import subprocess
 import sys
@@ -44,14 +45,36 @@ def _fetch_json(url: str) -> dict | None:
     return None
 
 
+def _venv_python() -> Path:
+    if os.name == "nt":
+        return ROOT / ".venv" / "Scripts" / "python.exe"
+    return ROOT / ".venv" / "bin" / "python"
+
+
+def _npm_bin() -> str:
+    if os.name == "nt":
+        return shutil.which("npm.cmd") or "npm.cmd"
+    return shutil.which("npm") or "npm"
+
+
 def _kill_pid_tree(pid: int) -> bool:
-    res = subprocess.run(
-        ["taskkill", "/PID", str(pid), "/T", "/F"],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    return res.returncode == 0
+    if os.name == "nt":
+        res = subprocess.run(
+            ["taskkill", "/PID", str(pid), "/T", "/F"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        return res.returncode == 0
+    try:
+        os.killpg(os.getpgid(pid), signal.SIGTERM)
+        return True
+    except Exception:
+        try:
+            os.kill(pid, signal.SIGTERM)
+            return True
+        except Exception:
+            return False
 
 
 def _read_env_keys() -> tuple[dict[str, bool], list[str]]:
@@ -69,7 +92,7 @@ def _read_env_keys() -> tuple[dict[str, bool], list[str]]:
             if key.endswith("LYZR_CORE_AGENT_ID") and key != "LYZR_CORE_AGENT_ID":
                 warnings.append(f"Unexpected key prefix '{key}' in .env (using app.config default cleanly)")
 
-    venv_py = ROOT / ".venv" / "Scripts" / "python.exe"
+    venv_py = _venv_python()
     effective_core_ok = False
     if venv_py.is_file():
         res = subprocess.run(
@@ -88,7 +111,7 @@ def _read_env_keys() -> tuple[dict[str, bool], list[str]]:
 
 
 def _check_database() -> tuple[bool, str]:
-    venv_py = ROOT / ".venv" / "Scripts" / "python.exe"
+    venv_py = _venv_python()
     if not venv_py.is_file():
         return False, "Virtualenv python missing"
     code = (
@@ -112,7 +135,7 @@ def check_readiness() -> int:
     print("==================================================")
     issues = 0
 
-    venv_py = ROOT / ".venv" / "Scripts" / "python.exe"
+    venv_py = _venv_python()
     print(f"  [{'OK' if venv_py.is_file() else 'FAIL'}] Python virtualenv: {venv_py}")
     if not venv_py.is_file():
         issues += 1
@@ -168,7 +191,7 @@ def setup_project(args: list[str] | None = None) -> int:
     print("==================================================")
     print("  WeaveID - Safe Project Setup & Build")
     print("==================================================")
-    venv_py = ROOT / ".venv" / "Scripts" / "python.exe"
+    venv_py = _venv_python()
     if not venv_py.is_file():
         print("[ERROR] Create .venv first: python -m venv .venv && .venv\\Scripts\\pip install -r backend\\requirements.txt")
         return 1
@@ -183,7 +206,7 @@ def setup_project(args: list[str] | None = None) -> int:
         print("[INFO] .env not found; copy .env.example to .env and configure your own API credentials (never overwriting an existing .env).")
 
     if not (ROOT / "frontend" / "node_modules").is_dir():
-        npm_bin = shutil.which("npm.cmd") or "npm.cmd"
+        npm_bin = _npm_bin()
         print("[STEP 1/3] Installing frontend dependencies...")
         r_npm = subprocess.run([npm_bin, "--prefix", "frontend", "install"], cwd=str(ROOT), check=False)
         if r_npm.returncode != 0:
@@ -209,7 +232,7 @@ def setup_project(args: list[str] | None = None) -> int:
         subprocess.run([str(venv_py), "-m", "backend.scripts.seed_demo"], cwd=str(ROOT), check=False)
 
     print("[STEP 3/3] Building React production bundle (frontend/dist)...")
-    npm_bin = shutil.which("npm.cmd") or "npm.cmd"
+    npm_bin = _npm_bin()
     build_res = subprocess.run([npm_bin, "--prefix", "frontend", "run", "build"], cwd=str(ROOT), check=False)
     if build_res.returncode != 0:
         print("[ERROR] Frontend build failed.")
@@ -233,7 +256,7 @@ def start_servers(args: list[str]) -> int:
     lan_mode = "--lan" in args
     open_browser = "--no-browser" not in args
 
-    venv_py = ROOT / ".venv" / "Scripts" / "python.exe"
+    venv_py = _venv_python()
     if not venv_py.is_file():
         print(f"[ERROR] Missing virtualenv Python at {venv_py}. Run setup_weaveid.bat.")
         return 1
@@ -256,7 +279,7 @@ def start_servers(args: list[str]) -> int:
     dist_index = ROOT / "frontend" / "dist" / "index.html"
     if not dev_mode and not dist_index.is_file():
         print("[INFO] Production build not found; building frontend/dist first...")
-        npm_bin = shutil.which("npm.cmd") or "npm.cmd"
+        npm_bin = _npm_bin()
         b_res = subprocess.run([npm_bin, "--prefix", "frontend", "run", "build"], cwd=str(ROOT), check=False)
         if b_res.returncode != 0:
             print("[ERROR] Frontend production build failed.")
@@ -280,7 +303,14 @@ def start_servers(args: list[str]) -> int:
         print(f"[LAN MODE] Binding {bind_host} with restricted CORS including http://{lan_ip}:8000")
         print("[NOTE] Browsers block WebRTC microphone & camera over plain HTTP on non-localhost IPs; use HTTPS for LAN audio/camera.")
 
-    flags = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0) | getattr(subprocess, "DETACHED_PROCESS", 0)
+    popen_kwargs: dict = {}
+    if os.name == "nt":
+        popen_kwargs["creationflags"] = (
+            getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+            | getattr(subprocess, "DETACHED_PROCESS", 0)
+        )
+    else:
+        popen_kwargs["start_new_session"] = True
 
     if _is_listening("http://127.0.0.1:8000/health"):
         print("[INFO] WeaveID backend already listening on port 8000.")
@@ -292,7 +322,7 @@ def start_servers(args: list[str]) -> int:
             env=env,
             stdout=b_log,
             stderr=subprocess.STDOUT,
-            creationflags=flags,
+            **popen_kwargs,
         )
         pids["backend_pid"] = p_back.pid
 
@@ -300,7 +330,7 @@ def start_servers(args: list[str]) -> int:
         if _is_listening("http://127.0.0.1:5173/"):
             print("[INFO] Vite frontend already listening on port 5173.")
         else:
-            npm_bin = shutil.which("npm.cmd") or "npm.cmd"
+            npm_bin = _npm_bin()
             f_log = (LOG_DIR / "frontend.log").open("ab")
             p_front = subprocess.Popen(
                 [npm_bin, "--prefix", "frontend", "run", "dev", "--", "--host", bind_host, "--port", "5173"],
@@ -308,7 +338,7 @@ def start_servers(args: list[str]) -> int:
                 env=env,
                 stdout=f_log,
                 stderr=subprocess.STDOUT,
-                creationflags=flags,
+                **popen_kwargs,
             )
             pids["frontend_pid"] = p_front.pid
 
@@ -358,22 +388,34 @@ def stop_servers() -> int:
                 stopped = True
         PID_FILE.unlink(missing_ok=True)
 
-    ps_cmd = (
-        "foreach ($port in @(8000, 5173)) { "
-        "$conns = Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue; "
-        "foreach ($c in $conns) { "
-        "$p = Get-CimInstance Win32_Process -Filter \"ProcessId = $($c.OwningProcess)\" -ErrorAction SilentlyContinue; "
-        "if ($p -and ($p.CommandLine -match 'app\\.main:app|vite|WeaveID')) { "
-        "Write-Output \"$($c.OwningProcess)\" "
-        "} } }"
-    )
-    probe = subprocess.run(["powershell", "-NoProfile", "-Command", ps_cmd], capture_output=True, text=True, check=False)
-    for line in probe.stdout.splitlines():
-        if line.strip().isdigit():
-            pid = int(line.strip())
-            if _kill_pid_tree(pid):
-                print(f"[STOPPED] WeaveID port listener PID={pid}")
-                stopped = True
+    if os.name == "nt":
+        ps_cmd = (
+            "foreach ($port in @(8000, 5173)) { "
+            "$conns = Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue; "
+            "foreach ($c in $conns) { "
+            "$p = Get-CimInstance Win32_Process -Filter \"ProcessId = $($c.OwningProcess)\" -ErrorAction SilentlyContinue; "
+            "if ($p -and ($p.CommandLine -match 'app\\.main:app|vite|WeaveID')) { "
+            "Write-Output \"$($c.OwningProcess)\" "
+            "} } }"
+        )
+        probe = subprocess.run(["powershell", "-NoProfile", "-Command", ps_cmd], capture_output=True, text=True, check=False)
+        for line in probe.stdout.splitlines():
+            if line.strip().isdigit():
+                pid = int(line.strip())
+                if _kill_pid_tree(pid):
+                    print(f"[STOPPED] WeaveID port listener PID={pid}")
+                    stopped = True
+    else:
+        for port in (8000, 5173):
+            probe = subprocess.run(["lsof", "-ti", f"tcp:{port}", "-sTCP:LISTEN"], capture_output=True, text=True, check=False)
+            for line in probe.stdout.splitlines():
+                if line.strip().isdigit():
+                    pid = int(line.strip())
+                    cmd_res = subprocess.run(["ps", "-p", str(pid), "-o", "command="], capture_output=True, text=True, check=False)
+                    if any(tok in cmd_res.stdout for tok in ("app.main:app", "vite", "WeaveID")):
+                        if _kill_pid_tree(pid):
+                            print(f"[STOPPED] WeaveID port listener PID={pid}")
+                            stopped = True
 
     if not stopped:
         print("[INFO] No active WeaveID processes found on ports 8000 or 5173.")

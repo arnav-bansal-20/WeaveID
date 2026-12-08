@@ -1,0 +1,21 @@
+{
+  "files.exclude": {
+    "**/.DS_Store": true,
+    "**/__pycache__": true,
+    "**/.pytest_cache": true,
+    "**/.venv": true,
+    "_source_archives": true,
+    "backups": true,
+    "batch01": true,
+    "batch02": true,
+    "batch3": true,
+    "batch4": true,
+    "batch5": true,
+    "datasets": true,
+    "docs_assets": true,
+    "metadata": true,
+    "models": true,
+    "reports": true,
+    "*.bat": true
+  }
+}

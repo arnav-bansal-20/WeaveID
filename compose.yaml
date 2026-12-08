@@ -1,0 +1,14 @@
+services:
+  weaveid:
+    build: .
+    image: weaveid:latest
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    volumes:
+      - ./backend/weaveid.db:/app/backend/weaveid.db
+      - ./backend/storage:/app/backend/storage
+      - ./models:/app/models:ro
+      - ./datasets:/app/datasets:ro
+    restart: unless-stopped

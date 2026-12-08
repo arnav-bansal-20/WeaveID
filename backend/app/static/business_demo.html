@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WeaveID Phase 4 — Buyer Matching, Negotiation, Approval & Order Demo</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; max-width: 960px; margin: 1.5rem auto; padding: 0 1rem; background: #faf8f5; color: #1f2937; }
+    .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 1rem 1.25rem; margin-bottom: 1rem; }
+    h1 { font-size: 1.4rem; margin-bottom: 0.2rem; }
+    h2 { font-size: 1.05rem; margin: 0 0 0.5rem 0; }
+    .row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin-top: 0.5rem; }
+    input { padding: 0.4rem 0.55rem; border: 1px solid #d1d5db; border-radius: 6px; }
+    button { padding: 0.45rem 0.9rem; border-radius: 6px; border: 0; background: #1f4d3a; color: #fff; cursor: pointer; }
+    button.warn { background: #991b1b; }
+    pre { background: #f9fafb; border: 1px solid #e5e7eb; padding: 0.65rem; border-radius: 6px; max-height: 220px; overflow: auto; font-size: 0.82rem; }
+  </style>
+</head>
+<body>
+  <h1>WeaveID Phase 4 — Business Engine Technical Demo</h1>
+  <p style="color:#4b5563;font-size:0.9rem;">Temporary developer walkthrough for Matching, Negotiation, Human Approval, Simulated Orders & Inventory Reservation.</p>
+
+  <div class="card">
+    <h2>1. Artisan Login & Create Sambalpuri Ikat Product (Qty 10, ₹3,500 asking, ₹3,000 floor, 10% max disc)</h2>
+    <div class="row">
+      <input id="email" value="sambalpuri_demo@weaveid.local" />
+      <input id="password" type="password" value="DemoArtisan!123" />
+      <button onclick="setupDemoProduct()">Authenticate & Create Product</button>
+    </div>
+    <pre id="out-prod">Not started.</pre>
+  </div>
+
+  <div class="card">
+    <h2>2–3. Find Compatible Buyers & Select Match</h2>
+    <div class="row">
+      <button onclick="runMatching()">Run Buyer Matching</button>
+      <label>Buyer Profile ID: <input id="buyer-id" type="number" style="width:90px" /></label>
+    </div>
+    <pre id="out-match">No matches yet.</pre>
+  </div>
+
+  <div class="card">
+    <h2>4–7. Create Negotiation, Submit/Validate Offer & Request Approval</h2>
+    <div class="row">
+      <label>Offer INR (e.g. 3150): <input id="offer-inr" type="number" value="3150" style="width:100px" /></label>
+      <label>Qty: <input id="offer-qty" type="number" value="10" style="width:70px" /></label>
+      <button onclick="runNegotiationFlow()">Create Negotiation + Offer + Request Approval</button>
+    </div>
+    <pre id="out-neg">No negotiation yet.</pre>
+  </div>
+
+  <div class="card">
+    <h2>8–10. Approve Offer, Create Simulated Order, Confirm & Verify Stock Reservation</h2>
+    <div class="row">
+      <button onclick="approveOfferAndConfirmOrder()">Approve Offer + Confirm Order + Check Inventory</button>
+      <button class="warn" onclick="rejectLatestApproval()">Reject Latest Approval</button>
+    </div>
+    <pre id="out-order">No order yet.</pre>
+  </div>
+
+  <script>
+    let token = "", productId = null, matchId = null, negId = null, approvalId = null, orderId = null;
+
+    async function api(url, opts = {}) {
+      const headers = Object.assign({ "Content-Type": "application/json" }, opts.headers || {});
+      if (token) headers.Authorization = "Bearer " + token;
+      const res = await fetch(url, Object.assign({}, opts, { headers }));
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(`${res.status}: ${JSON.stringify(data)}`);
+      return data;
+    }
+
+    async function setupDemoProduct() {
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+      let auth;
+      try {
+        auth = await api("/api/auth/login", { method: "POST", body: JSON.stringify({ email, password }) });
+      } catch (_) {
+        auth = await api("/api/auth/register", { method: "POST", body: JSON.stringify({ email, password, full_name: "Odisha Demo Weaver", role: "artisan", state: "Odisha" }) });
+      }
+      token = auth.access_token;
+      const prod = await api("/api/products", {
+        method: "POST",
+        body: JSON.stringify({
+          name: "Sambalpuri Ikat Cotton Saree",
+          clothing_category: "Saree",
+          fabric_material: "Cotton",
+          textile_style: "Sambalpuri Ikat",
+          region: "Odisha",
+          production_cost_paise: 220000,
+          asking_price_paise: 350000,
+          minimum_acceptable_price_paise: 300000,
+          max_discount_pct: "10.00",
+          available_stock: 10
+        })
+      });
+      productId = prod.id;
+      document.getElementById("out-prod").textContent = JSON.stringify(prod, null, 2);
+    }
+
+    async function runMatching() {
+      const matches = await api(`/api/products/${productId}/matches`, { method: "POST" });
+      const top = matches.find(m => m.eligibility_status === "FULLY_ELIGIBLE") || matches[0];
+      if (top) {
+        matchId = top.match_id;
+        document.getElementById("buyer-id").value = top.buyer_profile_id;
+      }
+      document.getElementById("out-match").textContent = JSON.stringify(matches.slice(0, 5), null, 2);
+    }
+
+    async function runNegotiationFlow() {
+      const buyerId = Number(document.getElementById("buyer-id").value);
+      const qty = Number(document.getElementById("offer-qty").value);
+      const unitPaise = Number(document.getElementById("offer-inr").value) * 100;
+      const val = await api("/api/pricing/validate-offer", { method: "POST", body: JSON.stringify({ product_id: productId, offered_unit_price_paise: unitPaise, quantity: qty }) });
+      const neg = await api("/api/negotiations", { method: "POST", body: JSON.stringify({ product_id: productId, buyer_profile_id: buyerId, match_id: matchId, requested_quantity: qty }) });
+      negId = neg.id;
+      const offer = await api(`/api/negotiations/${negId}/offers`, { method: "POST", body: JSON.stringify({ offered_quantity: qty, unit_price_paise: unitPaise, note: "Demo offer" }) });
+      let app = null;
+      if (val.is_acceptable) {
+        app = await api(`/api/negotiations/${negId}/request-acceptance`, { method: "POST", body: JSON.stringify({ note: "Request artisan approval" }) });
+        approvalId = app.approval_id;
+      }
+      document.getElementById("out-neg").textContent = JSON.stringify({ validation: val, offer, approval: app }, null, 2);
+    }
+
+    async function approveOfferAndConfirmOrder() {
+      const buyerId = Number(document.getElementById("buyer-id").value);
+      const qty = Number(document.getElementById("offer-qty").value);
+      const unitPaise = Number(document.getElementById("offer-inr").value) * 100;
+      const app1 = await api(`/api/approvals/${approvalId}/approve`, { method: "POST", body: JSON.stringify({ reason: "Artisan approved offer" }) });
+      const ord = await api("/api/orders", { method: "POST", body: JSON.stringify({ product_id: productId, buyer_profile_id: buyerId, negotiation_id: negId, quantity: qty, unit_price_paise: unitPaise, simulated_buyer_accepted: true }) });
+      orderId = ord.id;
+      const confReq = await api(`/api/orders/${orderId}/request-confirmation`, { method: "POST" });
+      approvalId = confReq.approval_id;
+      const app2 = await api(`/api/approvals/${approvalId}/approve`, { method: "POST", body: JSON.stringify({ reason: "Artisan confirmed order" }) });
+      const prodAfter = await api(`/api/products/${productId}`);
+      document.getElementById("out-order").textContent = JSON.stringify({ offer_approval: app1.status, order: ord, confirm_approval: app2, inventory_after: { available: prodAfter.available_stock, reserved: prodAfter.reserved_stock } }, null, 2);
+    }
+
+    async function rejectLatestApproval() {
+      if (!approvalId) return;
+      const r = await api(`/api/approvals/${approvalId}/reject`, { method: "POST", body: JSON.stringify({ reason: "Rejected in demo" }) });
+      document.getElementById("out-order").textContent = JSON.stringify(r, null, 2);
+    }
+  </script>
+</body>
+</html>

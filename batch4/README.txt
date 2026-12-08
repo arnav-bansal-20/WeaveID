@@ -1,0 +1,1 @@
+AI-generated catalogue illustrations cropped from a 5x5 sheet. Intended garment labels and manufacturing methods are not verified. Review before use; not real artisan product images or authentication evidence.

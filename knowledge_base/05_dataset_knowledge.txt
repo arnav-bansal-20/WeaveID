@@ -1,0 +1,69 @@
+WEAVEID | LOCAL DATASET KNOWLEDGE
+Source: user-provided dataset_summary.csv and master_dataset.csv. Counts are metadata records, not independently inspected image files. No external labels are added.
+Total records: 11837
+Unique image IDs: 11837
+Unique image paths: 11837
+All records have label_source=folder_structure and verification_status=unverified_public_dataset. All associated_region, verified_origin and manufacturing_method values are unknown.
+
+TextileClass-7
+Dataset path: datasets/TextileClass-7
+Total image count: 6284
+Available original categories: Cotton MIxed (956); Cotton (956); Denim (956); Polyester (895); Silk (696); Viscose (892); Wool (933)
+Image formats: jpg (6284)
+Available annotations: Folder-based material class labels across train/valid/test splits; README.dataset.txt; README.roboflow.txt
+Licence information: CC BY 4.0 (Roboflow Universe)
+Known limitations: Images resized to 224x224 (stretch) with 3x augmentation; label typo "Cotton MIxed"; no garment type, region, textile style, or manufacturing method labels; not fabric fingerprint data
+Observed original label counts and normalized mappings:
+Cotton: 956 records; fabric_material=Cotton; textile_style=unknown; clothing_type=unknown
+Cotton MIxed: 956 records; fabric_material=Blended fabrics; textile_style=unknown; clothing_type=unknown
+Denim: 956 records; fabric_material=Other; textile_style=unknown; clothing_type=unknown
+Polyester: 895 records; fabric_material=Polyester; textile_style=unknown; clothing_type=unknown
+Silk: 696 records; fabric_material=Silk; textile_style=unknown; clothing_type=unknown
+Viscose: 892 records; fabric_material=Viscose; textile_style=unknown; clothing_type=unknown
+Wool: 933 records; fabric_material=Wool; textile_style=unknown; clothing_type=unknown
+
+Fabric-WeaveNet
+Dataset path: datasets/Fabric-WeaveNet
+Total image count: 2000
+Available original categories: Banarasi (400); Bandhani (400); Kanjeevaram (400); Patola (400); Tussar (400)
+Image formats: jpg (1495); png (504); jpeg (1)
+Available annotations: Folder-based textile style class labels across train/val/test splits; no CSV or README in archive
+Licence information: unknown (not included in local archive)
+Known limitations: No README, licence file, or metadata CSV in archive; no manufacturing method (handwoven vs powerloom), fabric material, garment type, or verified origin labels
+Observed original label counts and normalized mappings:
+Banarasi: 400 records; fabric_material=unknown; textile_style=Banarasi; clothing_type=unknown
+Bandhani: 400 records; fabric_material=unknown; textile_style=Bandhani; clothing_type=unknown
+Kanjeevaram: 400 records; fabric_material=unknown; textile_style=Kanjivaram; clothing_type=unknown
+Patola: 400 records; fabric_material=unknown; textile_style=Patola; clothing_type=unknown
+Tussar: 400 records; fabric_material=unknown; textile_style=Tussar; clothing_type=unknown
+
+HandloomGCN
+Dataset path: datasets/HandloomGCN
+Total image count: 3200
+Available original categories: Our_Augmented_Handloom_Dataset (1400); Our_Cropped_Handloom_Dataset (1500); Our_Handloom_Dataset (300)
+Image formats: jpg (3200)
+Available annotations: Folder-level subset names only (Our_Handloom_Dataset, Our_Cropped_Handloom_Dataset, Our_Augmented_Handloom_Dataset); no class label CSV or README in archive
+Licence information: unknown (not included in local archive)
+Known limitations: No per-image class CSV, textile style, fabric material, region, or licence file in local archive; includes cropped (1500) and augmented (1400) derivatives of base images (300)
+Observed original label counts and normalized mappings:
+Our_Augmented_Handloom_Dataset: 1400 records; fabric_material=unknown; textile_style=unknown; clothing_type=unknown
+Our_Cropped_Handloom_Dataset: 1500 records; fabric_material=unknown; textile_style=unknown; clothing_type=unknown
+Our_Handloom_Dataset: 300 records; fabric_material=unknown; textile_style=unknown; clothing_type=unknown
+
+Neural-Loom
+Dataset path: datasets/Neural-Loom
+Total image count: 353
+Available original categories: Mekhela chador (33); mekhela_cropped_imgs (165); saree body (155)
+Image formats: jpg (353)
+Available annotations: Folder-based garment category names (Mekhela chador, mekhela_cropped_imgs, saree body); no CSV or README in folder
+Licence information: No license specified (per WeaveID_Project_Summary.md)
+Known limitations: Small sample count (353 images including 165 cropped patches); no fabric material, textile style, region, or manufacturing method annotations; saree body images nested in numbered folders
+Observed original label counts and normalized mappings:
+Mekhela chador: 33 records; fabric_material=unknown; textile_style=unknown; clothing_type=Traditional regional attire
+mekhela_cropped_imgs: 165 records; fabric_material=unknown; textile_style=unknown; clothing_type=Traditional regional attire
+saree body: 155 records; fabric_material=unknown; textile_style=unknown; clothing_type=Saree
+
+Coverage: fabric_material non-unknown 6284 (includes 956 Denim mapped to Other); textile_style non-unknown 2000; clothing_type non-unknown 353; region, verified origin and manufacturing method known 0.
+HandloomGCN has subset labels only, not confirmed Muga/Pat per-image labels in these CSVs. Neural-Loom local subset is Mekhela chador, cropped Mekhela and saree body, not a verified binary handloom/powerloom dataset.
+Licence: TextileClass-7 marked CC BY 4.0 in supplied metadata; Fabric-WeaveNet and HandloomGCN local archives lack licence documentation; Neural-Loom no licence specified. Confirm original terms before image redistribution or training use.
+Keep original files locally. This text is retrieval context, not training an image classifier. Do not infer a particular image label from this document without image-specific evidence. For future training preserve splits and group original/cropped/augmented derivatives to prevent leakage. Collect verified manufacturing labels and same-piece fingerprint data separately.

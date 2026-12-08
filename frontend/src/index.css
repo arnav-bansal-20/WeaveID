@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+@theme {
+  --color-maroon: #722F37;
+  --color-maroon-dark: #5A2229;
+  --color-ivory: #F7F3EA;
+  --color-gold: #B68B45;
+  --color-surface: #FFFCF6;
+  --color-beige: #EDE2D4;
+  --color-ink: #26231F;
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Inter", "Noto Sans Devanagari", "Noto Sans Kannada", "Noto Sans Tamil", "Noto Sans Telugu", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  body {
+    background-color: #F7F3EA;
+    color: #26231F;
+    font-family: var(--font-sans);
+  }
+
+  h1, h2, h3, .font-heritage {
+    font-family: var(--font-serif);
+  }
+}
+
+/* Subtle textile border pattern utility */
+.weave-border-top {
+  border-top: 3px solid #B68B45;
+  background-image: linear-gradient(90deg, rgba(182, 139, 69, 0.14) 50%, transparent 50%);
+  background-size: 16px 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

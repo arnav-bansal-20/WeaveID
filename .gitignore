@@ -1,0 +1,37 @@
+# Environment variables & secrets (NEVER commit real credentials)
+.env
+.env.*
+!.env.example
+backend/.env
+
+# Python virtual environments & cache
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Node.js, Vite & Playwright build/test artifacts
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/playwright-report.json
+frontend/test-results/
+test-results/
+.vite/
+
+# Local runtime databases, storage, backups, logs & model caches
+*.db
+*.sqlite
+*.sqlite3
+backups/
+logs/
+.weaveid_pids.json
+backend/storage/*
+!backend/storage/.gitkeep
+
+# Large datasets, archives & model weights (transferred separately)
+_source_archives/
+datasets/
+models/

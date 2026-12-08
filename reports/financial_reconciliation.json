@@ -1,0 +1,98 @@
+{
+  "generated_at": "2026-12-03T08:24:31.234274",
+  "is_simulated": true,
+  "sambalpuri_ikat_order_demo": {
+    "order_code": "WVID-EFEC76A9",
+    "gross_order_paise": 3500000,
+    "commission_rate_bps": 500,
+    "platform_commission_paise": 175000,
+    "artisan_entitlement_paise": 3325000,
+    "milestones": [
+      {
+        "sequence": 1,
+        "name": "Yarn and raw materials",
+        "percentage": 30,
+        "amount_paise": 997500,
+        "status": "RELEASED",
+        "release_status": "RELEASED"
+      },
+      {
+        "sequence": 2,
+        "name": "Weaving progress",
+        "percentage": 30,
+        "amount_paise": 997500,
+        "status": "RELEASED",
+        "release_status": "RELEASED"
+      },
+      {
+        "sequence": 3,
+        "name": "Final delivery",
+        "percentage": 40,
+        "amount_paise": 1330000,
+        "status": "RELEASED",
+        "release_status": "RELEASED"
+      }
+    ],
+    "delivery_verification": {
+      "verification_id": 1,
+      "outcome": "MATCH",
+      "similarity_score": 0.9968
+    },
+    "final_escrow_status": "COMPLETED",
+    "reconciliation": {
+      "escrow_id": 1,
+      "order_id": 1,
+      "status": "COMPLETED",
+      "total_funded_paise": 3500000,
+      "remaining_balance_paise": 0,
+      "total_released_artisan_paise": 3325000,
+      "total_commission_released_paise": 175000,
+      "total_refunded_paise": 0,
+      "accounted_total_paise": 3500000,
+      "milestone_allocation_sum_paise": 3325000,
+      "artisan_entitlement_paise": 3325000,
+      "is_balanced": true,
+      "discrepancies": [],
+      "is_simulated": true
+    },
+    "ledger_integrity": {
+      "escrow_id": 1,
+      "is_valid": true,
+      "event_count": 20,
+      "mismatches": [],
+      "tamper_evident_note": "SHA-256 hash chaining detects post-hoc modifications to event rows; it is tamper-evident rather than an external immutable blockchain."
+    },
+    "ledger_events_count": 20
+  },
+  "dispute_resolution_demo": {
+    "order_code": "WVID-0874CE63",
+    "dispute_id": 1,
+    "dispute_status": "CLOSED",
+    "resolution_outcome": "REFUND_UNRELEASED",
+    "blocked_during_freeze_http_status": 409,
+    "reconciliation": {
+      "escrow_id": 2,
+      "order_id": 2,
+      "status": "PARTIALLY_REFUNDED",
+      "total_funded_paise": 2000000,
+      "remaining_balance_paise": 0,
+      "total_released_artisan_paise": 570000,
+      "total_commission_released_paise": 0,
+      "total_refunded_paise": 1430000,
+      "accounted_total_paise": 2000000,
+      "milestone_allocation_sum_paise": 1900000,
+      "artisan_entitlement_paise": 1900000,
+      "is_balanced": true,
+      "discrepancies": [],
+      "is_simulated": true
+    },
+    "ledger_integrity": {
+      "escrow_id": 2,
+      "is_valid": true,
+      "event_count": 10,
+      "mismatches": [],
+      "tamper_evident_note": "SHA-256 hash chaining detects post-hoc modifications to event rows; it is tamper-evident rather than an external immutable blockchain."
+    },
+    "ledger_events_count": 10
+  }
+}

@@ -1,0 +1,26 @@
+id,name,region,gender,image_path,status,manufacturing_method
+W001,Uppada silk saree,Andhra Pradesh,women,assets/clothing/regional/women/andhra_pradesh_women.webp,generated_illustration_unverified,unknown
+W002,Kurta and Panchakattu dhoti,Andhra Pradesh,men,assets/clothing/regional/men/andhra_pradesh_men.webp,generated_illustration_unverified,unknown
+W003,Adi woven skirt and blouse,Arunachal Pradesh,women,assets/clothing/regional/women/arunachal_pradesh_women.webp,generated_illustration_unverified,unknown
+W004,Adi woven jacket and wrap,Arunachal Pradesh,men,assets/clothing/regional/men/arunachal_pradesh_men.webp,generated_illustration_unverified,unknown
+W005,Muga silk Mekhela Chador,Assam,women,assets/clothing/regional/women/assam_women.webp,generated_illustration_unverified,unknown
+W006,Kurta dhoti and Gamosa,Assam,men,assets/clothing/regional/men/assam_men.webp,generated_illustration_unverified,unknown
+W007,Bhagalpuri Tussar saree,Bihar,women,assets/clothing/regional/women/bihar_women.webp,generated_illustration_unverified,unknown
+W008,Kurta and dhoti,Bihar,men,assets/clothing/regional/men/bihar_men.webp,generated_illustration_unverified,unknown
+W009,Kosa silk saree,Chhattisgarh,women,assets/clothing/regional/women/chhattisgarh_women.webp,generated_illustration_unverified,unknown
+W010,Cotton kurta and dhoti,Chhattisgarh,men,assets/clothing/regional/men/chhattisgarh_men.webp,generated_illustration_unverified,unknown
+W011,Kunbi saree,Goa,women,assets/clothing/regional/women/goa_women.webp,generated_illustration_unverified,unknown
+W012,Kunbi-inspired shirt and dhoti,Goa,men,assets/clothing/regional/men/goa_men.webp,generated_illustration_unverified,unknown
+W013,Patola saree,Gujarat,women,assets/clothing/regional/women/gujarat_women.webp,generated_illustration_unverified,unknown
+W014,Kediyu and Chorno,Gujarat,men,assets/clothing/regional/men/gujarat_men.webp,generated_illustration_unverified,unknown
+W015,Daman-Kurti and Odhni,Haryana,women,assets/clothing/regional/women/haryana_women.webp,generated_illustration_unverified,unknown
+W016,Haryanvi kurta and dhoti,Haryana,men,assets/clothing/regional/men/haryana_men.webp,generated_illustration_unverified,unknown
+W017,Kullu Pattu and shawl,Himachal Pradesh,women,assets/clothing/regional/women/himachal_pradesh_women.webp,generated_illustration_unverified,unknown
+W018,Woollen Chola and Himachali cap,Himachal Pradesh,men,assets/clothing/regional/men/himachal_pradesh_men.webp,generated_illustration_unverified,unknown
+W019,Tribal woven saree,Jharkhand,women,assets/clothing/regional/women/jharkhand_women.webp,generated_illustration_unverified,unknown
+W020,Kurta and traditional dhoti,Jharkhand,men,assets/clothing/regional/men/jharkhand_men.webp,generated_illustration_unverified,unknown
+W021,Mysore silk saree,Karnataka,women,assets/clothing/regional/women/karnataka_women.webp,generated_illustration_unverified,unknown
+W022,Silk kurta and Panche,Karnataka,men,assets/clothing/regional/men/karnataka_men.webp,generated_illustration_unverified,unknown
+W023,Kasavu saree,Kerala,women,assets/clothing/regional/women/kerala_women.webp,generated_illustration_unverified,unknown
+W024,Shirt and Mundu,Kerala,men,assets/clothing/regional/men/kerala_men.webp,generated_illustration_unverified,unknown
+W025,Chanderi saree,Madhya Pradesh,women,assets/clothing/regional/women/madhya_pradesh_women.webp,generated_illustration_unverified,unknown

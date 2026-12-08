@@ -34,4 +34,4 @@ backend/storage/*
 # Large datasets, archives & model weights (transferred separately)
 _source_archives/
 datasets/
-models/
+/models/

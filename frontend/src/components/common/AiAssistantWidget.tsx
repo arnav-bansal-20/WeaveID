@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Room } from "livekit-client";
 import { useNavigate } from "react-router-dom";
 import {
@@ -25,6 +25,36 @@ import { aiApi, apiUrl, type DiagnosticTraceEntry, getStoredToken, voiceApi } fr
 import { useAuth } from "../../contexts/AuthContext";
 import { useLanguage } from "../../contexts/LanguageContext";
 import { LanguageSwitcher } from "./LanguageSwitcher";
+
+function renderInlineMarkdown(line: string): ReactNode[] {
+  const parts = line.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+      return (
+        <strong key={idx} className="font-semibold">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    if (part.startsWith("*") && part.endsWith("*") && part.length > 2) {
+      return <em key={idx}>{part.slice(1, -1)}</em>;
+    }
+    return <Fragment key={idx}>{part}</Fragment>;
+  });
+}
+
+function renderFormattedMessage(text: string): ReactNode {
+  const lines = text.split("\n");
+  return lines.map((rawLine, lineIdx) => {
+    const line = rawLine.replace(/^\s*[-*]\s+/, "• ");
+    return (
+      <Fragment key={lineIdx}>
+        {renderInlineMarkdown(line)}
+        {lineIdx < lines.length - 1 ? "\n" : null}
+      </Fragment>
+    );
+  });
+}
 
 export interface AiChatEntry {
   id: string;
@@ -1096,7 +1126,7 @@ export function AiAssistantWidget({
               {m.imagePreview && (
                 <img src={m.imagePreview} alt="Uploaded textile" className="mb-2 h-32 w-auto rounded-lg object-cover" />
               )}
-              {m.content}
+              {m.role === "assistant" ? renderFormattedMessage(m.content) : m.content}
             </div>
           </div>
         ))}

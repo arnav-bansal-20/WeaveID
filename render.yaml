@@ -2,7 +2,7 @@ services:
   - type: web
     name: weaveid-api
     runtime: docker
-    plan: starter
+    plan: free
     healthCheckPath: /health
     envVars:
       - key: APP_ENV

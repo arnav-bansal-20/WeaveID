@@ -52,7 +52,8 @@ class Settings(BaseSettings):
         "http://localhost:3000,http://127.0.0.1:3000,"
         "http://localhost:5173,http://127.0.0.1:5173,"
         "http://localhost:8000,http://127.0.0.1:8000,"
-        "http://127.0.0.1:8765"
+        "http://127.0.0.1:8765,"
+        "https://weave-id.vercel.app"
     )
     max_request_body_bytes: int = 6 * 1024 * 1024  # 6 MB
     max_image_upload_bytes: int = 5 * 1024 * 1024  # 5 MB

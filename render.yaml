@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: weaveid-api
+    runtime: docker
+    plan: starter
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: LYZR_API_KEY
+        sync: false
+      - key: LYZR_CORE_AGENT_ID
+        value: 6b10f5b24ff17e921e241164
+      - key: LYZR_VOICE_AGENT_ID
+        value: 6b10fdf36793953bba764c57
+      - key: CORS_ORIGINS
+        value: https://weave-id.vercel.app

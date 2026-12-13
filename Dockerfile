@@ -36,7 +36,10 @@ COPY knowledge_base/ ./knowledge_base/
 COPY metadata/ ./metadata/
 COPY --from=frontend-builder /frontend/dist ./frontend/dist
 
-RUN mkdir -p /app/backend/storage /app/models /app/datasets /app/logs
+RUN mkdir -p /app/backend/storage /app/models /app/datasets /app/logs && \
+    python -m alembic -c backend/alembic.ini upgrade head && \
+    python -m backend.scripts.seed_initial_data && \
+    python -m backend.scripts.seed_demo
 
 EXPOSE 8000
 
